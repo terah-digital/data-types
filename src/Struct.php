@@ -644,7 +644,10 @@ class Struct  implements \JsonSerializable
         return $this->data;
     }
 
-
+    /**
+     * @param array $keys
+     * @return array
+     */
     public function getLoggingValues($keys=[])
     {
         Assert($keys)->isArray();
@@ -657,5 +660,27 @@ class Struct  implements \JsonSerializable
             $data[$key] = $this->get($key);
         }
         return $data;
+    }
+
+    /**
+     * @param null   $timestamp
+     * @param string $format
+     * @return bool|string
+     */
+    protected static function _date($timestamp=null, $format='Y-m-d')
+    {
+        $timestamp = is_string($timestamp) ? strtotime($timestamp) : $timestamp;
+        return is_null($timestamp) ? date($format) : date($format, $timestamp);
+    }
+
+    /**
+     * @param null   $timestamp
+     * @param string $format
+     * @return bool|string
+     */
+    protected static function _dateTime($timestamp=null, $format='Y-m-d H:i:s')
+    {
+        $timestamp = is_string($timestamp) ? strtotime($timestamp) : $timestamp;
+        return is_null($timestamp) ? date($format) : date($format, $timestamp);
     }
 }

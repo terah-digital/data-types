@@ -3,6 +3,8 @@
 namespace Terah\Types;
 
 use function Terah\Assert\Assert;
+use function Terah\Assert\Validate;
+
 
 class StructCollection implements \IteratorAggregate, \JsonSerializable
 {
@@ -68,5 +70,13 @@ class StructCollection implements \IteratorAggregate, \JsonSerializable
             $data[$field] = $value->toArray();
         }
         return $data;
+    }
+
+    /**
+     * @return int
+     */
+    public function count()
+    {
+        return count($this->data);
     }
 }

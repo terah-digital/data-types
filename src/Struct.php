@@ -3,6 +3,8 @@
 namespace Terah\Types;
 
 use function Terah\Assert\Assert;
+use function Terah\Assert\Validate;
+
 
 use \stdClass;
 

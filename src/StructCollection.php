@@ -3,14 +3,9 @@
 namespace Terah\Types;
 
 use function Terah\Assert\Assert;
-use function Terah\Assert\Validate;
 
-
-class StructCollection implements \IteratorAggregate, \JsonSerializable
+class StructCollection extends \ArrayObject implements \IteratorAggregate, \JsonSerializable
 {
-    /** @var Struct[]  */
-    protected $data        = [];
-
     /** @var string */
     protected $entityType  = null;
 
@@ -25,6 +20,9 @@ class StructCollection implements \IteratorAggregate, \JsonSerializable
         }
     }
 
+    /**
+     * @return mixed|string
+     */
     public function getEntityType()
     {
         if ( ! $this->entityType )
@@ -35,20 +33,13 @@ class StructCollection implements \IteratorAggregate, \JsonSerializable
     }
 
     /**
-     * @return \ArrayIterator
+     * @param $data
      */
-    public function getIterator()
-    {
-        return new \ArrayIterator($this->data);
-    }
-
-    /**
-     * @param Struct $data
-     */
-    public function append(Struct $data)
+    public function append($data)
     {
         Assert($data)->isInstanceOf($this->entityType);
-        $this->data[] = $data;
+        //$this->data[] = $data;
+        parent::append($data);
     }
 
     /**
@@ -56,27 +47,7 @@ class StructCollection implements \IteratorAggregate, \JsonSerializable
      */
     public function jsonSerialize()
     {
-        return $this->data;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function toArray()
-    {
-        $data = [];
-        foreach ( $this->data as $field => $value )
-        {
-            $data[$field] = $value->toArray();
-        }
-        return $data;
-    }
-
-    /**
-     * @return int
-     */
-    public function count()
-    {
-        return count($this->data);
+        //return $this->data;
+        return $this->getArrayCopy();
     }
 }

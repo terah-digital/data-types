@@ -3,8 +3,6 @@
 namespace Terah\Types;
 
 use function Terah\Assert\Assert;
-use function Terah\Assert\Validate;
-
 
 use \stdClass;
 
@@ -34,6 +32,9 @@ class Struct  implements \JsonSerializable
 
     /** @var array $metaGroups */
     protected $metaGroups       = [];
+
+    /** @var string[] */
+    protected $stripOnSerialize = [];
 
 
 
@@ -402,7 +403,32 @@ class Struct  implements \JsonSerializable
      */
     public function getFieldsByMetaGroup($metaGroup)
     {
-        return ! empty($this->metaGroups[$metaGroup]) ? $this->metaGroups[$metaGroup] : [];
+        $metaGroups = explode('|', $metaGroup);
+        $fields     = [];
+        foreach ( $metaGroups as $metaGroup )
+        {
+            $fields = array_merge($fields, ! empty($this->metaGroups[$metaGroup]) ? $this->metaGroups[$metaGroup] : []);
+        }
+        return $fields;
+    }
+
+    /**
+     * 
+     * @param $metaGroup
+     * @param bool $removeNulls
+     * @return array
+     */
+    public function getValuesByMetaGroup($metaGroup, $removeNulls=false)
+    {
+        $fields     = $this->getFieldsByMetaGroup($metaGroup);
+        $values     = array_intersect_key($this->data, array_flip($fields));
+        if ( ! $removeNulls )
+        {
+            return $values;
+        }
+        return array_filter($values, function($val){
+           return ! is_null($val);
+        });
     }
 
     /**
@@ -421,6 +447,26 @@ class Struct  implements \JsonSerializable
     public function getStructFields($includeTypes=false)
     {
         return $includeTypes ? $this->structFields : array_keys($this->structFields);
+    }
+
+    /**
+     * @return array
+     */
+    public function getAliasedFields()
+    {
+        $aliasedFields = [];
+        foreach ( $this->getAllFields() as $field )
+        {
+            if ( preg_match('/_id$/', $field) )
+            {
+                $alias = preg_replace('/_id$/', '', $field);
+                if ( $this->isField($alias) )
+                {
+                    $aliasedFields[$field] = $alias;
+                }
+            }
+        }
+        return $aliasedFields;
     }
 
     /**
@@ -643,7 +689,20 @@ class Struct  implements \JsonSerializable
      */
     public function jsonSerialize()
     {
-        return $this->data;
+        return $this->strip();
+    }
+
+    /**
+     * @return string
+     */
+    public function strip()
+    {
+        $data = $this->data;
+        foreach ( $this->stripOnSerialize as $field )
+        {
+            unset($data[$field]);
+        }
+        return $data;
     }
 
     /**

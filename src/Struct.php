@@ -103,8 +103,9 @@ class Struct  implements \JsonSerializable
     }
 
     /**
-     * @param stdClass $data
-     * @param null     $types
+     * @param stdClass      $data
+     * @param string|array  $types
+     * @param bool          $permissive
      * @return stdClass
      */
     public function filterData(stdClass $data, $types=null, $permissive=false)
@@ -413,7 +414,7 @@ class Struct  implements \JsonSerializable
     }
 
     /**
-     * 
+     *
      * @param $metaGroup
      * @param bool $removeNulls
      * @return array
@@ -505,6 +506,7 @@ class Struct  implements \JsonSerializable
 
     /**
      * @param string $name
+     * @param null $metaGroup
      * @return bool
      */
     public function isField($name, $metaGroup=null)
@@ -546,7 +548,7 @@ class Struct  implements \JsonSerializable
 
     /**
      * @param string $field
-     * @return callable|\Closure
+     * @return \Closure
      */
     protected function _getFieldHandler($field)
     {
@@ -600,7 +602,10 @@ class Struct  implements \JsonSerializable
     }
 
     /**
-     * @return stdClass
+     * @param null $field
+     * @param bool $returnDiff
+     * @return array|mixed|object
+     * @throws \Terah\Assert\AssertionFailedException
      */
     public function getChanged($field=null, $returnDiff=false)
     {

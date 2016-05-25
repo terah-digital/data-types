@@ -139,13 +139,13 @@ class Struct  implements \JsonSerializable
                 unset($data->{$field});
                 continue;
             }
-            if ( ( $structType = $this->getStructFieldType($field, false) ) )
+            if ( ( $structType = $this->getStructFieldType($field) ) )
             {
                 if ( ! $value instanceof $structType )
                 {
-                    $struct = new $structType();
-                    /** @var Struct $struct */
-                    $value = $struct->setFiltered($value, $types, $permissive);
+                    /** @var Struct|StructCollection $struct */
+                    $struct     = new $structType();
+                    $value      = $struct->filterData($value, $types, $permissive);
                 }
                 $data->{$field} =  $value;
             }

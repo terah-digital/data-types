@@ -25,7 +25,7 @@ class Struct  implements \JsonSerializable
     protected $schema           = [];
 
     /** @var string[] $structFields */
-    protected $structFields     = null;
+    protected $structFields     = [];
 
     /** @var array $dirty */
     protected $dirty            = [];
@@ -141,7 +141,13 @@ class Struct  implements \JsonSerializable
             }
             if ( ( $structType = $this->getStructFieldType($field, false) ) )
             {
-                $data->{$field} = $value instanceof $structType ? $value : (new $structType())->setFiltered($value, $types, $permissive);
+                if ( ! $value instanceof $structType )
+                {
+                    $struct = new $structType();
+                    /** @var Struct $struct */
+                    $value = $struct->setFiltered($value, $types, $permissive);
+                }
+                $data->{$field} =  $value;
             }
         }
         return $data;
@@ -179,6 +185,13 @@ class Struct  implements \JsonSerializable
         {
             $this->data = [];
         }
+        foreach ( $this->structFields as $field => $structType )
+        {
+            if ( ! empty($this->data[$field]) )
+            {
+                $this->data[$field]->reset($hard);
+            }
+        }
         return $this;
     }
 
@@ -187,7 +200,18 @@ class Struct  implements \JsonSerializable
      */
     public function isUnchanged()
     {
-        return empty($this->dirty);
+        if ( ! empty($this->dirty) )
+        {
+            return false;
+        }
+        foreach ( $this->structFields as $field => $structType )
+        {
+            if ( ! empty($this->data[$field]) && ! $this->data[$field]->isUnchanged() )
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

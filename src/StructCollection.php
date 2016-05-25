@@ -43,6 +43,36 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
     }
 
     /**
+     * @param bool $hard
+     * @return $this
+     */
+    public function reset($hard=false)
+    {
+        foreach ( $this->getArrayCopy() as $struct )
+        {
+            /** @var Struct $struct */
+            $struct->reset($hard);
+        }
+        return $this;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isUnchanged()
+    {
+        foreach ( $this->getArrayCopy() as $struct )
+        {
+            /** @var Struct $struct */
+            if ( ! $struct->isUnchanged() )
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * @return array
      */
     public function jsonSerialize()

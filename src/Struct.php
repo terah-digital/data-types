@@ -145,6 +145,7 @@ class Struct  implements \JsonSerializable
                 {
                     /** @var Struct|StructCollection $struct */
                     $struct     = new $structType();
+                    $value      = $struct instanceof StructCollection ? (array)$value : $value;
                     $value      = $struct->filterData($value, $types, $permissive);
                 }
                 $data->{$field} =  $value;

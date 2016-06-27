@@ -4,11 +4,22 @@ namespace Terah\Types;
 
 use function Terah\Assert\Assert;
 
+/**
+ * Class StructCollection
+ *
+ * @package Terah\Types
+ */
 class StructCollection extends \ArrayObject implements \IteratorAggregate, \JsonSerializable
 {
     /** @var string */
     protected $entityType  = null;
 
+    /**
+     * StructCollection constructor.
+     *
+     * @param array $values
+     * @param bool  $permissive
+     */
     public function __construct($values=[], $permissive=false)
     {
         $entityType = $this->getEntityType();

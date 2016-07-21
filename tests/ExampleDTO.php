@@ -1,0 +1,45 @@
+<?php
+
+namespace Terah\Types\Tests;
+
+use Terah\Types\DTO;
+
+/**
+ * Class ExampleDTO
+ *
+ * @package Terah\Types\Tests
+ * @property int id
+ * @property string name
+ * @property string email
+ */
+class ExampleDTO extends DTO
+{
+    protected function populateSchema()
+    {
+        $this->schema = [
+            'id'            => function ($field, $value) {
+
+                $this->assert($value)
+                    ->name($field)
+                    ->nullOr()
+                    ->id('ID must be a valid integer id, (%s) submitted.');
+            },
+            'name'     => function ($field, $value) {
+
+                $this->assert($value)
+                    ->name($field)
+                    ->nullOr()
+                    ->string('Source ID must be a valid string, (%s) submitted.');
+            },
+            'email' => function($field, $value) {
+
+                $this->assert($value)
+                    ->name($field)
+                    ->nullOr()
+                    ->utf8('The value has to be UTF-8 characters only, (%s) submitted.')
+                    ->maxLength(255, 'Email cannot exceed 255 characters, (%s) submitted.')
+                    ->email('Email must be a valid email address.');
+            }
+        ];
+    }
+}

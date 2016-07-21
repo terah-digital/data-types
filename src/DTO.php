@@ -1,0 +1,94 @@
+<?php
+
+namespace Terah\Types;
+
+use Terah\Assert\Assert;
+
+class DTO extends \ArrayObject implements \JsonSerializable
+{
+    /** @var \Closure[] */
+    protected $schema = [];
+
+    /**
+     * DTO constructor.
+     *
+     * @param array|null|object $input
+     */
+    public function __construct($input=[])
+    {
+        parent::__construct($input, \ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
+        $this->populateSchema();
+    }
+
+    /**
+     * @param mixed $index
+     * @param mixed $value
+     */
+    public function offsetSet($index, $value)
+    {
+        $this->validate($index, $value);
+        return parent::offsetSet($index, $value);
+    }
+
+    /**
+     * @param mixed $index
+     * @return mixed
+     */
+    public function offsetGet($index)
+    {
+        $this->assert($index)->string('The property name must be a string')->notEmpty('The property name must not be empty');
+        $this->assert($this->schema)->keyExists($index, get_class() . ' does not contain the property "%s"');
+        return parent::offsetGet($index);
+    }
+
+    /**
+     * @param $name
+     * @param $value
+     * @return bool|mixed
+     */
+    public function validate($name, $value)
+    {
+        $this->assert($name)->string('The property name must be a string')->notEmpty('The property name must not be empty');
+        $this->assert($this->schema)->keyExists($name, get_class() . ' does not contain the property "%s"');
+        if ( $this->schema[$name] instanceof \Closure )
+        {
+            return $this->schema[$name]->__invoke($name, $value);
+        }
+        return true;
+    }
+
+    /**
+     * @return array
+     */
+    public function jsonSerialize()
+    {
+        return $this->getArrayCopy();
+    }
+
+    /**
+     * @return $this
+     */
+    protected function populateSchema()
+    {
+        $this->schema = [];
+        return $this;
+    }
+
+    /**
+     * @param array|\stdClass|null $data
+     * @return static
+     */
+    static public function factory($data=[])
+    {
+        return new static($data);
+    }
+
+    /**
+     * @param $value
+     * @return Assert
+     */
+    protected function assert($value)
+    {
+        return new Assert($value);
+    }
+}

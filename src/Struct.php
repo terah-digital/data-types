@@ -8,47 +8,49 @@ use \stdClass;
 
 class Struct  implements \JsonSerializable
 {
-    const RESTRICTED            = [self::IMMUTABLE, self::READONLY];
+    const RESTRICTED                = [self::IMMUTABLE, self::READONLY];
 
-    const IMMUTABLE             = 'immutable';
+    const IMMUTABLE                 = 'immutable';
 
-    const READONLY              = 'readonly';
+    const READONLY                  = 'readonly';
 
-    const REQUIRED              = 'required';
+    const REQUIRED                  = 'required';
 
-    const LOGABLE               = 'logable';
+    const LOGABLE                   = 'logable';
 
     /** @var array $data */
-    protected $data             = [];
+    protected $data                 = [];
 
     /** @var array $schema */
-    protected $schema           = [];
+    protected $schema               = [];
 
     /** @var string[] $structFields */
-    protected $structFields     = [];
+    protected $structFields         = [];
 
     /** @var array $dirty */
-    protected $dirty            = [];
+    protected $dirty                = [];
 
     /** @var array $metaGroups */
-    protected $metaGroups       = [];
+    protected $metaGroups           = [];
 
     /** @var string[] */
-    protected $stripOnSerialize = [];
+    protected $stripOnSerialize     = [];
 
-
+    /** @var bool */
+    protected $clearConflicts       = false;
 
     /**
      * @param stdClass $data
      * @param bool $permissive
      */
-    public function __construct(stdClass $data=null, $permissive=false)
+    public function __construct(stdClass $data=null, $permissive=false, $clientConflicts=false)
     {
         $this->_populateFieldProperties();
         if ( $data )
         {
             $this->setObject($data, $permissive);
         }
+        $this->clearConflicts = $clientConflicts;
     }
 
     /**
@@ -96,7 +98,7 @@ class Struct  implements \JsonSerializable
         {
             if ( ! in_array($field, $nameFields) )
             {
-                unset($data->$field);
+                unset($data->{$field});
             }
         }
         return $this->setObject($data, $permissive);
@@ -156,24 +158,13 @@ class Struct  implements \JsonSerializable
 
     /**
      * @param stdClass $data
-     * @param bool  $permissive
-     * @return $this
-     */
-    public function hydrate(stdClass $data, $permissive=false)
-    {
-        return $this->set($data, null, $permissive);
-    }
-
-    /**
-     * @param stdClass $data
      * @return $this
      */
     public function spawn(stdClass $data)
     {
         $spawn = clone $this;
-        return $spawn->reset()->hydrate($data, true);
+        return $spawn->reset()->set($data, null, true, false)->reset();
     }
-
 
     /**
      * @param bool $hard
@@ -237,26 +228,28 @@ class Struct  implements \JsonSerializable
      * @param string|stdClass $name
      * @param mixed $value
      * @param bool $permissive
+     * @param bool|null $clearConflicts
      *
      * @return $this
      */
-    public function set($name, $value=null, $permissive=false)
+    public function set($name, $value=null, $permissive=false, $clearConflicts=null)
     {
         if ( is_object($name) )
         {
-            return $this->setObject($name, $permissive);
+            return $this->setObject($name, $permissive, $clearConflicts);
         }
         $value = $this->formatField($name, $value, $permissive);
-        $this->_setData($name, $value);
+        $this->_setData($name, $value, $clearConflicts);
         return $this;
     }
 
     /**
      * @param stdClass|array   $object
      * @param bool|false $permissive
+     * @param bool|null $clearConflicts
      * @return $this
      */
-    public function setObject($object, $permissive=false)
+    public function setObject($object, $permissive=false, $clearConflicts=null)
     {
         $object = is_array($object) ? (object)$object : $object;
         Assert($object)->isObject();
@@ -271,7 +264,7 @@ class Struct  implements \JsonSerializable
         }
         foreach ( $object as $key => $value )
         {
-            $this->set($key, $value, $permissive);
+            $this->set($key, $value, $permissive, $clearConflicts);
         }
         return $this;
     }
@@ -359,8 +352,9 @@ class Struct  implements \JsonSerializable
     /**
      * @param string $name
      * @param float|int|null|string $value
+     * @param bool|null $clearConflicts
      */
-    protected function _setData($name, $value)
+    protected function _setData($name, $value, $clearConflicts=null)
     {
         $this->data[$name]  = ! array_key_exists($name, $this->data) ? null : $this->data[$name];
         if (  $this->data[$name] !== $value )
@@ -368,6 +362,16 @@ class Struct  implements \JsonSerializable
             $this->dirty[$name] = [$this->data[$name], $value];
         }
         $this->data[$name]  = $value;
+        $clearConflicts     = ! is_null($clearConflicts) ? $clearConflicts : $this->clearConflicts;
+        if ( $clearConflicts )
+        {
+            if ( preg_match('/_id$/', $name) )
+            {
+                unset($this->data[preg_replace('/_id$/', '', $name)]);
+                return;
+            }
+            unset($this->data["{$name}_id"]);
+        }
     }
 
     /**
@@ -710,6 +714,15 @@ class Struct  implements \JsonSerializable
      * @return bool
      */
     public function __isset($name)
+    {
+        return array_key_exists($name, $this->data);
+    }
+
+    /**
+     * @param $name
+     * @return bool
+     */
+    public function isset($name)
     {
         return array_key_exists($name, $this->data);
     }

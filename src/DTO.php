@@ -27,7 +27,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
     public function offsetSet($index, $value)
     {
         $this->validate($index, $value);
-        return parent::offsetSet($index, $value);
+        parent::offsetSet($index, $value);
     }
 
     /**

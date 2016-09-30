@@ -6,8 +6,11 @@ use Terah\Assert\Assert;
 
 class DTO extends \ArrayObject implements \JsonSerializable
 {
+    /** @var array */
+    protected $defaults     = [];
+
     /** @var \Closure[] */
-    protected $schema = [];
+    protected $schema       = [];
 
     /**
      * DTO constructor.
@@ -16,8 +19,9 @@ class DTO extends \ArrayObject implements \JsonSerializable
      */
     public function __construct($input=[])
     {
-        parent::__construct($input, \ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
+        $input = array_merge($this->defaults, (array)$input);
         $this->populateSchema();
+        parent::__construct($input, \ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
     }
 
     /**

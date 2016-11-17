@@ -57,7 +57,7 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
      * @param array   $data
      * @param string|array $types
      * @param bool|false $permissive
-     * @return $this
+     * @return array
      */
     public function filterData(array $data, $types=null, $permissive=false)
     {
@@ -68,6 +68,7 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
             $struct         = new $entityType();
             $data[$idx]     = $struct->filterData($object, $types, $permissive);
         }
+
         return $data;
     }
 

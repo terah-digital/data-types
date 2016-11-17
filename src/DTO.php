@@ -42,6 +42,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
     {
         $this->assert($index)->string('The property name must be a string')->notEmpty('The property name must not be empty');
         $this->assert($this->schema)->keyExists($index, get_class() . ' does not contain the property "%s"');
+
         return parent::offsetGet($index);
     }
 
@@ -58,6 +59,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
         {
             return $this->schema[$name]->__invoke($name, $value);
         }
+
         return true;
     }
 
@@ -75,6 +77,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
     protected function populateSchema()
     {
         $this->schema = [];
+
         return $this;
     }
 

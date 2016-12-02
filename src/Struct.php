@@ -42,15 +42,16 @@ class Struct  implements \JsonSerializable
     /**
      * @param stdClass $data
      * @param bool $permissive
+     * @param bool $clearConflicts
      */
-    public function __construct(stdClass $data=null, $permissive=false, $clientConflicts=false)
+    public function __construct(stdClass $data=null, $permissive=false, $clearConflicts=false)
     {
         $this->_populateFieldProperties();
         if ( $data )
         {
             $this->setObject($data, $permissive);
         }
-        $this->clearConflicts = $clientConflicts;
+        $this->clearConflicts = $clearConflicts;
     }
 
     /**

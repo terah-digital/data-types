@@ -26,7 +26,7 @@ class DTOTest extends \PHPUnit_Framework_TestCase
 
     }
 
-    protected function typeTest(\stdClass $obj)
+    protected function typeTest($obj)
     {
         return $obj;
     }

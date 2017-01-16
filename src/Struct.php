@@ -661,7 +661,7 @@ class Struct  implements \JsonSerializable
 
     /**
      * @param array $fields
-     * @return object
+     * @return \stdClass
      */
     public function getChangedFields(array $fields)
     {

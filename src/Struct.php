@@ -723,7 +723,7 @@ class Struct  implements \JsonSerializable
      * @param $name
      * @return bool
      */
-    public function isset($name)
+    public function isPopulated($name)
     {
         return array_key_exists($name, $this->data);
     }

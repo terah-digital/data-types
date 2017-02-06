@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Terah\Types;
 
@@ -222,6 +222,7 @@ class Struct  implements \JsonSerializable
     public function hasChanged($names)
     {
         $names = is_array($names) ? $names : [$names];
+
         return ! empty(array_intersect(array_keys($this->dirty), $names));
     }
 
@@ -571,7 +572,7 @@ class Struct  implements \JsonSerializable
     /**
      * @return callable[]
      */
-    protected function _getFieldHandlers()
+    protected function _getFieldHandlers() : array
     {
         return [];
     }
@@ -764,6 +765,7 @@ class Struct  implements \JsonSerializable
         {
             $data[$key] = $this->get($key);
         }
+
         return $data;
     }
 

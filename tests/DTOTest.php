@@ -2,7 +2,6 @@
 
 namespace Terah\Types\Tests;
 
-require_once __DIR__ . '/../../../autoload.php';
 require_once 'ExampleDTO.php';
 
 class DTOTest extends \PHPUnit_Framework_TestCase

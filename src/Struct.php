@@ -1,4 +1,4 @@
-<?php declare(strict_types=1);
+<?php
 
 namespace Terah\Types;
 
@@ -6,7 +6,7 @@ use function Terah\Assert\Assert;
 
 use \stdClass;
 
-class Struct  implements \JsonSerializable
+class Struct  implements \JsonSerializable, StructInterface
 {
     const RESTRICTED                = [self::IMMUTABLE, self::READONLY];
 
@@ -40,11 +40,11 @@ class Struct  implements \JsonSerializable
     protected $clearConflicts       = false;
 
     /**
-     * @param stdClass $data
+     * @param stdClass|StructInterface|array|null $data
      * @param bool $permissive
      * @param bool $clearConflicts
      */
-    public function __construct(stdClass $data=null, $permissive=false, $clearConflicts=false)
+    public function __construct($data=null, bool $permissive=false, bool $clearConflicts=false)
     {
         $this->_populateFieldProperties();
         if ( $data )
@@ -57,9 +57,9 @@ class Struct  implements \JsonSerializable
     /**
      * @param stdClass   $data
      * @param bool|false $permissive
-     * @return $this
+     * @return StructInterface
      */
-    public function setMutable(stdClass $data, $permissive=false)
+    public function setMutable(stdClass $data, bool $permissive=false) : StructInterface
     {
         return $this->setFiltered($data, [self::IMMUTABLE, self::READONLY], $permissive);
     }
@@ -67,9 +67,9 @@ class Struct  implements \JsonSerializable
     /**
      * @param stdClass   $data
      * @param bool|false $permissive
-     * @return $this
+     * @return StructInterface
      */
-    public function setWritable(stdClass $data, $permissive=false)
+    public function setWritable(stdClass $data, bool $permissive=false) : StructInterface
     {
         return $this->setFiltered($data, [self::READONLY], $permissive);
     }
@@ -78,11 +78,12 @@ class Struct  implements \JsonSerializable
      * @param stdClass   $data
      * @param string|array $types
      * @param bool|false $permissive
-     * @return $this
+     * @return StructInterface
      */
-    public function setFiltered(stdClass $data, $types, $permissive=false)
+    public function setFiltered(stdClass $data, $types, bool $permissive=false) : StructInterface
     {
         $data = $this->filterData($data, $types, $permissive);
+
         return $this->setObject($data, $permissive);
     }
 
@@ -90,9 +91,9 @@ class Struct  implements \JsonSerializable
      * @param string     $group
      * @param stdClass   $data
      * @param bool|false $permissive
-     * @return $this
+     * @return StructInterface
      */
-    public function setByGroup($group, stdClass $data, $permissive=false)
+    public function setByGroup($group, stdClass $data, bool $permissive=false) : StructInterface
     {
         $nameFields = $this->getFieldsByMetaGroup($group);
         foreach ( $data as $field => $value )
@@ -102,6 +103,7 @@ class Struct  implements \JsonSerializable
                 unset($data->{$field});
             }
         }
+
         return $this->setObject($data, $permissive);
     }
 
@@ -111,7 +113,7 @@ class Struct  implements \JsonSerializable
      * @param bool          $permissive
      * @return stdClass
      */
-    public function filterData(stdClass $data, $types=null, $permissive=false)
+    public function filterData(stdClass $data, $types=null, bool $permissive=false)
     {
         $types              = is_array($types) ? $types : [$types];
 
@@ -154,24 +156,26 @@ class Struct  implements \JsonSerializable
                 $data->{$field} =  $value;
             }
         }
+
         return $data;
     }
 
     /**
      * @param stdClass $data
-     * @return $this
+     * @return StructInterface
      */
-    public function spawn(stdClass $data)
+    public function spawn(stdClass $data) : StructInterface
     {
         $spawn = clone $this;
+
         return $spawn->reset()->set($data, null, true, false)->reset();
     }
 
     /**
      * @param bool $hard
-     * @return $this
+     * @return StructInterface
      */
-    public function reset($hard=false)
+    public function reset($hard=false) : StructInterface
     {
         $this->dirty            = [];
         if ( $hard )
@@ -185,13 +189,14 @@ class Struct  implements \JsonSerializable
                 $this->data[$field]->reset($hard);
             }
         }
+
         return $this;
     }
 
     /**
      * @return bool
      */
-    public function isUnchanged()
+    public function isUnchanged() : bool
     {
         if ( ! empty($this->dirty) )
         {
@@ -204,22 +209,23 @@ class Struct  implements \JsonSerializable
                 return false;
             }
         }
+
         return true;
     }
 
     /**
      * @return array
      */
-    public function whatsChanged()
+    public function whatsChanged() : array
     {
         return array_keys($this->dirty);
     }
 
     /**
-     * @param $names
+     * @param string|array $names
      * @return bool
      */
-    public function hasChanged($names)
+    public function hasChanged($names) : bool
     {
         $names = is_array($names) ? $names : [$names];
 
@@ -232,9 +238,9 @@ class Struct  implements \JsonSerializable
      * @param bool $permissive
      * @param bool|null $clearConflicts
      *
-     * @return $this
+     * @return StructInterface
      */
-    public function set($name, $value=null, $permissive=false, $clearConflicts=null)
+    public function set($name, $value=null, bool $permissive=false, $clearConflicts=null) : StructInterface
     {
         if ( is_object($name) )
         {
@@ -242,16 +248,17 @@ class Struct  implements \JsonSerializable
         }
         $value = $this->formatField($name, $value, $permissive);
         $this->_setData($name, $value, $clearConflicts);
+
         return $this;
     }
 
     /**
-     * @param stdClass|array   $object
+     * @param stdClass|array|StructInterface   $object
      * @param bool|false $permissive
      * @param bool|null $clearConflicts
-     * @return $this
+     * @return StructInterface
      */
-    public function setObject($object, $permissive=false, $clearConflicts=null)
+    public function setObject($object, bool $permissive=false, $clearConflicts=null) : StructInterface
     {
         $object = is_array($object) ? (object)$object : $object;
         Assert($object)->isObject();
@@ -268,6 +275,7 @@ class Struct  implements \JsonSerializable
         {
             $this->set($key, $value, $permissive, $clearConflicts);
         }
+
         return $this;
     }
 
@@ -277,7 +285,7 @@ class Struct  implements \JsonSerializable
      * @param bool|false $permissive
      * @return mixed
      */
-    public function formatField($name, $value=null, $permissive=false)
+    public function formatField(string $name, $value=null, bool $permissive=false)
     {
         $this->assertFieldsExists([$name]);
         if ( in_array($name, $this->getFieldsByMetaGroup(static::READONLY)) )
@@ -285,23 +293,25 @@ class Struct  implements \JsonSerializable
             Assert($permissive)->true("You cannot set the value of readonly fields ({$name})");
         }
         // Immutable fields can't be changed on update (only create)
-        if ( ( $this->isField('id') && ! is_null($this->get('id')) ) && in_array($name, $this->getFieldsByMetaGroup(static::IMMUTABLE)) )
+        if ( ( $this->isField('id') && ! empty($this->data['id']) ) && in_array($name, $this->getFieldsByMetaGroup(static::IMMUTABLE)) )
         {
             Assert($permissive)->true("You cannot set the value of immutable fields ({$name})");
         }
+
         return $this->_getFieldHandler($name)->__invoke($name, $value, $permissive);
     }
 
     /**
-     * @return $this
+     * @return StructInterface
      */
-    public function checkRequired()
+    public function checkRequired() : StructInterface
     {
         foreach ( $this->getFieldsByMetaGroup(static::REQUIRED) as $field )
         {
             Assert($this->data)->keyExists($field);
-            Assert($this->data[$field])->notNull();
+            Assert($this->data[$field])->notEmpty();
         }
+
         return $this;
     }
 
@@ -309,9 +319,9 @@ class Struct  implements \JsonSerializable
      * @param stdClass|string $name
      * @param mixed|\Closure       $value
      * @param bool $permissive
-     * @return $this
+     * @return StructInterface
      */
-    public function setIfEmpty($name, $value=null, $permissive=false)
+    public function setIfEmpty($name, $value=null, bool $permissive=false) : StructInterface
     {
         if ( is_object($name) )
         {
@@ -319,6 +329,7 @@ class Struct  implements \JsonSerializable
             {
                 $this->setIfEmpty($key, $value, $permissive);
             }
+
             return $this;
         }
         $this->data = is_array($this->data) ? $this->data : [];
@@ -330,25 +341,26 @@ class Struct  implements \JsonSerializable
             }
             $this->set($name, $value, $permissive);
         }
+
         return $this;
     }
 
     /**
      * @param int $id
      * @param bool|false $permissive
-     * @return Struct
+     * @return StructInterface
      */
-    public function setId($id, $permissive=false)
+    public function setId(int $id, bool $permissive=false) : StructInterface
     {
         return $this->set('id', $id, $permissive);
     }
 
     /**
-     * @return mixed|stdClass
+     * @return int
      */
-    public function getId()
+    public function getId() : int
     {
-        return $this->get('id');
+        return (int)$this->get('id');
     }
 
     /**
@@ -356,7 +368,7 @@ class Struct  implements \JsonSerializable
      * @param float|int|null|string $value
      * @param bool|null $clearConflicts
      */
-    protected function _setData($name, $value, $clearConflicts=null)
+    protected function _setData(string $name, $value, bool $clearConflicts=null)
     {
         $this->data[$name]  = ! array_key_exists($name, $this->data) ? null : $this->data[$name];
         if (  $this->data[$name] !== $value )
@@ -370,6 +382,7 @@ class Struct  implements \JsonSerializable
             if ( preg_match('/_id$/', $name) )
             {
                 unset($this->data[preg_replace('/_id$/', '', $name)]);
+
                 return;
             }
             unset($this->data["{$name}_id"]);
@@ -382,7 +395,7 @@ class Struct  implements \JsonSerializable
      * @param bool|false $permissive
      * @return float|int|null|string
      */
-    protected function _fixType($field, $value, $permissive=false)
+    protected function _fixType(string $field, $value, bool $permissive=false)
     {
         if ( ! $this->isField($field) && $permissive )
         {
@@ -393,29 +406,36 @@ class Struct  implements \JsonSerializable
         {
             return $value instanceof $structType ? $value : new $structType($value, $permissive);
         }
-        if ( is_null($value) )
-        {
-            return null;
-        }
-        // return on null, '' but not 0
-        if ( ! is_numeric($value) && empty($value) )
-        {
-            return null;
-        }
+//        if ( is_null($value) )
+//        {
+//            return null;
+//        }
+//        // return on null, '' but not 0
+//        if ( ! is_numeric($value) && empty($value) )
+//        {
+//            return null;
+//        }
         // Don't cast invalid values... only those that can be cast cleanly
-        switch ($type)
+        switch ( $type )
         {
             case 'varchar':
             case 'text';
             case 'date':
             case 'datetime':
             case 'timestamp':
+
                 return (string)$value;
+
             case 'int':
-                return ! is_numeric($value) ? $value : (int)$value;
+
+                return ! is_null($value) && ! is_numeric($value) ? $value : (int)$value;
+
             case 'decimal':
-                return ! is_numeric($value) ? $value : (float)$value;
+
+                return ! is_null($value) && ! is_numeric($value) ? $value : (float)$value;
+
             default:
+
                 return $value;
         }
     }
@@ -424,7 +444,7 @@ class Struct  implements \JsonSerializable
      * @param bool $includeTypes
      * @return array
      */
-    public function getFields($includeTypes=false)
+    public function getFields(bool $includeTypes=false) : array
     {
         return $includeTypes ? $this->schema : array_keys($this->schema);
     }
@@ -433,7 +453,7 @@ class Struct  implements \JsonSerializable
      * @param string $metaGroup
      * @return array
      */
-    public function getFieldsByMetaGroup($metaGroup)
+    public function getFieldsByMetaGroup(string $metaGroup) : array
     {
         $metaGroups = explode('|', $metaGroup);
         $fields     = [];
@@ -441,6 +461,7 @@ class Struct  implements \JsonSerializable
         {
             $fields = array_merge($fields, ! empty($this->metaGroups[$metaGroup]) ? $this->metaGroups[$metaGroup] : []);
         }
+
         return $fields;
     }
 
@@ -450,7 +471,7 @@ class Struct  implements \JsonSerializable
      * @param bool $removeNulls
      * @return array
      */
-    public function getValuesByMetaGroup($metaGroup, $removeNulls=false)
+    public function getValuesByMetaGroup(string $metaGroup, bool $removeNulls=false) : array
     {
         $fields     = $this->getFieldsByMetaGroup($metaGroup);
         $values     = array_intersect_key($this->data, array_flip($fields));
@@ -458,8 +479,9 @@ class Struct  implements \JsonSerializable
         {
             return $values;
         }
-        return array_filter($values, function($val){
-           return ! is_null($val);
+        return array_filter($values, function($val) {
+
+            return ! is_null($val);
         });
     }
 
@@ -467,7 +489,7 @@ class Struct  implements \JsonSerializable
      * @param bool $includeTypes
      * @return array
      */
-    public function getAllFields($includeTypes=false)
+    public function getAllFields(bool $includeTypes=false) : array
     {
         return $includeTypes ? $this->schema : array_keys($this->schema);
     }
@@ -476,7 +498,7 @@ class Struct  implements \JsonSerializable
      * @param bool $includeTypes
      * @return array
      */
-    public function getStructFields($includeTypes=false)
+    public function getStructFields(bool $includeTypes=false) : array
     {
         return $includeTypes ? $this->structFields : array_keys($this->structFields);
     }
@@ -484,7 +506,7 @@ class Struct  implements \JsonSerializable
     /**
      * @return array
      */
-    public function getAliasedFields()
+    public function getAliasedFields() : array
     {
         $aliasedFields = [];
         foreach ( $this->getAllFields() as $field )
@@ -498,6 +520,7 @@ class Struct  implements \JsonSerializable
                 }
             }
         }
+
         return $aliasedFields;
     }
 
@@ -506,13 +529,14 @@ class Struct  implements \JsonSerializable
      * @param bool|true $includeCollections
      * @return bool|string
      */
-    public function getStructFieldType($field, $includeCollections=true)
+    public function getStructFieldType(string $field, bool $includeCollections=true) : string
     {
         if ( $includeCollections || ! isset($this->structFields[$field]) )
         {
-            return isset($this->structFields[$field]) ? $this->structFields[$field] : false;
+            return isset($this->structFields[$field]) ? $this->structFields[$field] : '';
         }
-        return ! preg_match('/Collection$/', $this->structFields[$field]) ? $this->structFields[$field] : false;
+
+        return ! preg_match('/Collection$/', $this->structFields[$field]) ? $this->structFields[$field] : '';
     }
 
 
@@ -537,31 +561,33 @@ class Struct  implements \JsonSerializable
 
     /**
      * @param string $name
-     * @param null $metaGroup
+     * @param string $metaGroup
      * @return bool
      */
-    public function isField($name, $metaGroup=null)
+    public function isField(string $name, string $metaGroup=null) : bool
     {
         $fields = ! is_null($metaGroup) ? $this->getFieldsByMetaGroup($metaGroup) : $this->getFields();
+
         return in_array($name, $fields);
     }
 
     /**
      * @param string $name
-     * @return mixed
+     * @return string
      */
-    public function getFieldType($name)
+    public function getFieldType(string $name) : string
     {
         $fields = $this->getFields(true);
         Assert($fields)->keyExists($name);
         $list = explode('|', $fields[$name]);
+
         return array_shift($list);
     }
 
     /**
      * @param string[] $names
      */
-    public function assertFieldsExists($names)
+    public function assertFieldsExists(array $names)
     {
         foreach ( $names as $name )
         {
@@ -570,7 +596,7 @@ class Struct  implements \JsonSerializable
     }
 
     /**
-     * @return callable[]
+     * @return \Closure[]
      */
     protected function _getFieldHandlers() : array
     {
@@ -581,16 +607,18 @@ class Struct  implements \JsonSerializable
      * @param string $field
      * @return \Closure
      */
-    protected function _getFieldHandler($field)
+    protected function _getFieldHandler($field) : \Closure
     {
         $handlers = $this->_getFieldHandlers();
         if ( empty($handlers[$field]) || ! is_callable($handlers[$field]) )
         {
             return function($name, $value){
                 unset($name);
+
                 return $value;
             };
         }
+
         return $handlers[$field];
     }
 
@@ -598,9 +626,9 @@ class Struct  implements \JsonSerializable
     /**
      * @param string $name
      * @param mixed $value
-     * @return $this
+     * @return StructInterface
      */
-    public function __set($name, $value)
+    public function __set(string $name, $value) : StructInterface
     {
         return $this->set($name, $value);
     }
@@ -608,16 +636,16 @@ class Struct  implements \JsonSerializable
     /**
      * @param $name
      */
-    public function __unset($name)
+    public function __unset(string $name)
     {
         unset($this->data[$name]);
     }
 
     /**
-     * @param string|null $name
+     * @param string $name
      * @return mixed|stdClass
      */
-    public function get($name=null)
+    public function get(string $name=null)
     {
         Assert($name)->nullOr()->string();
         if ( is_null($name) )
@@ -629,16 +657,16 @@ class Struct  implements \JsonSerializable
         {
             return $this->data[$name];
         }
+
         return $this->_fixType($name, null);
     }
 
     /**
-     * @param null $field
+     * @param string|null $field
      * @param bool $returnDiff
      * @return array|mixed|object
-     * @throws \Terah\Assert\AssertionFailedException
      */
-    public function getChanged($field=null, $returnDiff=false)
+    public function getChanged(string $field=null, bool $returnDiff=false)
     {
         if ( ! is_null($field) )
         {
@@ -657,14 +685,15 @@ class Struct  implements \JsonSerializable
         {
             $changed[$field] = $this->get($field);
         }
+
         return (object)$changed;
     }
 
     /**
      * @param array $fields
-     * @return \stdClass
+     * @return stdClass
      */
-    public function getChangedFields(array $fields)
+    public function getChangedFields(array $fields) : stdClass
     {
         $changed = [];
         foreach ( $this->dirty as $field => $values )
@@ -674,13 +703,14 @@ class Struct  implements \JsonSerializable
                 $changed[$field] = $this->get($field);
             }
         }
+
         return (object)$changed;
     }
 
     /**
      * @return array
      */
-    public function getArray()
+    public function getArray() : array
     {
         return $this->data;
     }
@@ -688,7 +718,7 @@ class Struct  implements \JsonSerializable
     /**
      * @return array
      */
-    public function toArray()
+    public function toArray() : array
     {
         $data = $this->getArray();
         foreach ( $data as $field => $value )
@@ -698,15 +728,16 @@ class Struct  implements \JsonSerializable
                 $data[$field] = method_exists($value, 'toArray') ? $value->toArray() : (array)$value;
             }
         }
+
         return $data;
     }
 
 
     /**
      * @param string $name
-     * @return mixed|stdClass
+     * @return mixed
      */
-    public function __get($name)
+    public function __get(string $name)
     {
         return $this->get($name);
     }
@@ -715,7 +746,7 @@ class Struct  implements \JsonSerializable
      * @param $name
      * @return bool
      */
-    public function __isset($name)
+    public function __isset(string $name) : bool
     {
         return array_key_exists($name, $this->data);
     }
@@ -724,7 +755,7 @@ class Struct  implements \JsonSerializable
      * @param $name
      * @return bool
      */
-    public function isPopulated($name)
+    public function isPopulated(string $name) : bool
     {
         return array_key_exists($name, $this->data);
     }
@@ -738,15 +769,16 @@ class Struct  implements \JsonSerializable
     }
 
     /**
-     * @return string
+     * @return array
      */
-    public function strip()
+    public function strip() : array
     {
         $data = $this->data;
         foreach ( $this->stripOnSerialize as $field )
         {
             unset($data[$field]);
         }
+
         return $data;
     }
 
@@ -754,7 +786,7 @@ class Struct  implements \JsonSerializable
      * @param array $keys
      * @return array
      */
-    public function getLoggingValues($keys=[])
+    public function getLoggingValues(array $keys=[]) : array
     {
         Assert($keys)->isArray();
         $logables   = $this->getFieldsByMetaGroup(self::LOGABLE);
@@ -770,24 +802,26 @@ class Struct  implements \JsonSerializable
     }
 
     /**
-     * @param null   $timestamp
+     * @param string $timestamp
      * @param string $format
-     * @return bool|string
+     * @return string
      */
-    protected static function _date($timestamp=null, $format='Y-m-d')
+    protected static function _date(string $timestamp=null, string $format='Y-m-d') : string
     {
         $timestamp = is_string($timestamp) ? strtotime($timestamp) : $timestamp;
+
         return is_null($timestamp) ? date($format) : date($format, $timestamp);
     }
 
     /**
-     * @param null   $timestamp
+     * @param string $timestamp
      * @param string $format
-     * @return bool|string
+     * @return string
      */
-    protected static function _dateTime($timestamp=null, $format='Y-m-d H:i:s')
+    protected static function _dateTime(string $timestamp=null, string $format='Y-m-d H:i:s') : string
     {
         $timestamp = is_string($timestamp) ? strtotime($timestamp) : $timestamp;
+
         return is_null($timestamp) ? date($format) : date($format, $timestamp);
     }
 }

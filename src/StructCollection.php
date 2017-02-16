@@ -1,4 +1,4 @@
-<?php declare(strict_types=1);
+<?php
 
 namespace Terah\Types;
 
@@ -9,10 +9,10 @@ use function Terah\Assert\Assert;
  *
  * @package Terah\Types
  */
-class StructCollection extends \ArrayObject implements \IteratorAggregate, \JsonSerializable
+class StructCollection extends \ArrayObject implements \IteratorAggregate, \JsonSerializable, StructCollectionInterface
 {
     /** @var string */
-    protected $entityType  = null;
+    protected $entityType  = '';
 
     /**
      * StructCollection constructor.
@@ -20,7 +20,7 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
      * @param array $values
      * @param bool  $permissive
      */
-    public function __construct($values=[], $permissive=false)
+    public function __construct(array $values=[], bool $permissive=false)
     {
         $entityType = $this->getEntityType();
         $values     = ! is_null($values) ? $values : [];
@@ -32,24 +32,25 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
     }
 
     /**
-     * @return mixed|string
+     * @return string
      */
-    public function getEntityType()
+    public function getEntityType() : string
     {
         if ( ! $this->entityType )
         {
             $this->entityType = preg_replace('/Collection$/', '', get_called_class());
         }
+
         return $this->entityType;
     }
 
     /**
-     * @param $data
+     * @param object $data
      */
     public function append($data)
     {
         Assert($data)->isInstanceOf($this->entityType);
-        //$this->data[] = $data;
+
         parent::append($data);
     }
 
@@ -59,7 +60,7 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
      * @param bool|false $permissive
      * @return array
      */
-    public function filterData(array $data, $types=null, $permissive=false)
+    public function filterData(array $data, $types=null, bool $permissive=false) : array
     {
         foreach ( $data as $idx => $object )
         {
@@ -74,22 +75,23 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
 
     /**
      * @param bool $hard
-     * @return $this
+     * @return StructCollectionInterface
      */
-    public function reset($hard=false)
+    public function reset(bool $hard=false) : StructCollectionInterface
     {
         foreach ( $this->getArrayCopy() as $struct )
         {
             /** @var Struct $struct */
             $struct->reset($hard);
         }
+
         return $this;
     }
 
     /**
      * @return bool
      */
-    public function isUnchanged()
+    public function isUnchanged() : bool
     {
         foreach ( $this->getArrayCopy() as $struct )
         {
@@ -99,6 +101,7 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
                 return false;
             }
         }
+
         return true;
     }
 

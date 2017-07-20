@@ -98,4 +98,20 @@ class DTO extends \ArrayObject implements \JsonSerializable
     {
         return new Assert($value);
     }
+
+    public function serialize()
+    {
+        unset($this->schema);
+        return serialize($this->getArrayCopy());
+    }
+
+    /**
+     * @param string $serialized
+     */
+    public function unserialize($serialized)
+    {
+        $this->setFlags(\ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
+        $this->populateSchema();
+        $this->exchangeArray(unserialize($serialized));
+    }
 }

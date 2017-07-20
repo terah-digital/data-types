@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Terah\Types;
 
@@ -260,6 +260,10 @@ class Struct  implements \JsonSerializable, StructInterface
      */
     public function setObject($object, bool $permissive=false, $clearConflicts=null) : StructInterface
     {
+        if ( is_object($object) && method_exists($object, 'getArrayCopy') )
+        {
+            $object = $object->getArrayCopy();
+        }
         $object = is_array($object) ? (object)$object : $object;
         Assert($object)->isObject();
         // Set the id first to force which mode we are operating in (insert or update)
@@ -404,7 +408,13 @@ class Struct  implements \JsonSerializable, StructInterface
         $type = $this->getFieldType($field);
         if ( ( $structType = $this->getStructFieldType($field) ) )
         {
-            return $value instanceof $structType ? $value : new $structType($value, $permissive);
+            if ( ! $value instanceof $structType )
+            {
+                /** @var Struct|StructCollection $struct */
+                $struct     = new $structType();
+                $value      = $struct instanceof StructCollection ? (array)$value : $value;
+                $value      = new $structType($value, $permissive);
+            }
         }
 //        if ( is_null($value) )
 //        {

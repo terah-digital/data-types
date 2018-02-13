@@ -51,7 +51,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
      * @param $value
      * @return bool|mixed
      */
-    public function validate($name, $value)
+    public function validate(string $name, $value)
     {
         $this->assert($name)->string('The property name must be a string')->notEmpty('The property name must not be empty');
         $this->assert($this->schema)->keyExists($name, get_class() . ' does not contain the property "%s"');
@@ -66,7 +66,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
     /**
      * @return array
      */
-    public function jsonSerialize()
+    public function jsonSerialize() : array
     {
         return $this->getArrayCopy();
     }
@@ -74,7 +74,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
     /**
      * @return $this
      */
-    protected function populateSchema()
+    protected function populateSchema() : DTO
     {
         $this->schema = [];
 
@@ -94,7 +94,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
      * @param $value
      * @return Assert
      */
-    protected function assert($value)
+    protected function assert($value) : Assert
     {
         return new Assert($value);
     }
@@ -102,6 +102,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
     public function serialize()
     {
         unset($this->schema);
+
         return serialize($this->getArrayCopy());
     }
 

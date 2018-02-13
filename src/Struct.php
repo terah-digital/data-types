@@ -175,7 +175,7 @@ class Struct  implements \JsonSerializable, StructInterface
      * @param bool $hard
      * @return StructInterface
      */
-    public function reset($hard=false) : StructInterface
+    public function reset(bool $hard=false) : StructInterface
     {
         $this->dirty            = [];
         if ( $hard )
@@ -771,7 +771,7 @@ class Struct  implements \JsonSerializable, StructInterface
     }
 
     /**
-     * @return string
+     * @return array
      */
     public function jsonSerialize()
     {

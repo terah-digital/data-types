@@ -50,7 +50,7 @@ interface StructInterface
      * @param bool $hard
      * @return StructInterface
      */
-    public function reset($hard=false) : StructInterface;
+    public function reset(bool $hard=false) : StructInterface;
 
     /**
      * @return bool

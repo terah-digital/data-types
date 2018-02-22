@@ -34,7 +34,7 @@ abstract class Value extends ArrayObject implements JsonSerializable
         $this->setByArray($input);
     }
 
-    abstract protected function populateSchema();
+    abstract protected function populateSchema() : Value;
 
     /**
      * @param array $data
@@ -96,7 +96,7 @@ abstract class Value extends ArrayObject implements JsonSerializable
     /**
      * @return $this
      */
-    public function clearErrors()
+    public function clearErrors() : Value
     {
         $this->errors = [];
 

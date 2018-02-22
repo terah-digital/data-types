@@ -14,7 +14,7 @@ use Terah\Types\DTO;
  */
 class ExampleDTO extends DTO
 {
-    protected function populateSchema()
+    protected function populateSchema() : DTO
     {
         $this->schema = [
             'id'            => function ($field, $value) {
@@ -41,5 +41,7 @@ class ExampleDTO extends DTO
                     ->email('Email must be a valid email address.');
             }
         ];
+
+        return $this;
     }
 }

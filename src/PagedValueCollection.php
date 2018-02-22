@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Terah\Types;
 
@@ -20,7 +20,7 @@ use function Terah\Assert\Assert;
  */
 class PagedValueCollection extends Value
 {
-    protected function populateSchema()
+    protected function populateSchema() : Value
     {
         $this->schema                       = [];
         $this->schema['limit']              = new Field(function($value) {
@@ -110,6 +110,8 @@ class PagedValueCollection extends Value
                 ->isInstanceOf(StructCollectionInterface::class);
 
         }, 'object');
+
+        return $this;
     }
 
     /**

@@ -246,7 +246,7 @@ class Struct  implements \JsonSerializable, StructInterface
         {
             return $this->setObject($name, $permissive, $clearConflicts);
         }
-        $value = $this->formatField($name, $value, $permissive);
+        $value                  = $this->formatField($name, $value, $permissive);
         $this->_setData($name, $value, $clearConflicts);
 
         return $this;
@@ -552,16 +552,16 @@ class Struct  implements \JsonSerializable, StructInterface
 
     protected function _populateFieldProperties()
     {
-        $this->data = [];
+        $this->data             = [];
         foreach ( $this->schema as $field => $meta )
         {
-            $metaGroups = explode('|', $meta);
+            $metaGroups             = explode('|', $meta);
             foreach ( $metaGroups as $group )
             {
                 $this->metaGroups[$group]   = array_key_exists($group, $this->metaGroups) ? $this->metaGroups[$group] : [];
                 $this->metaGroups[$group][] =  $field;
             }
-            $structTypes = preg_grep('/(Struct|StructCollection)$/', $metaGroups);
+            $structTypes            = preg_grep('/(Struct|StructCollection)$/', $metaGroups);
             foreach ( $structTypes as $structType )
             {
                 $this->structFields[$field] = $structType;

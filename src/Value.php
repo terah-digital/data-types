@@ -179,7 +179,7 @@ abstract class Value extends ArrayObject implements JsonSerializable
         {
             $errorMessage = implode("\n",$message);
 
-            array_push($errors,   "{$field}: {$errorMessage}");
+            array_push($errors, "{$field}: {$errorMessage}");
         }
 
         return implode("\n", $errors);

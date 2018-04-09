@@ -227,7 +227,8 @@ class Struct  implements \JsonSerializable, StructInterface
      */
     public function hasChanged($names) : bool
     {
-        $names = is_array($names) ? $names : [$names];
+        $names                  = is_array($names) ? $names : [$names];
+        Assert($names)->all()->string()->notEmpty();
 
         return ! empty(array_intersect(array_keys($this->dirty), $names));
     }

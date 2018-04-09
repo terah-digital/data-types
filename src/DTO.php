@@ -6,10 +6,7 @@ use Terah\Assert\Assert;
 
 class DTO extends \ArrayObject implements \JsonSerializable
 {
-    /** @var array */
-    protected $defaults     = [];
-
-    /** @var \Closure[] */
+    /** @var Field[] */
     protected $schema       = [];
 
     /**
@@ -19,9 +16,13 @@ class DTO extends \ArrayObject implements \JsonSerializable
      */
     public function __construct($input=[])
     {
-        $input = array_merge($this->defaults, (array)$input);
         $this->populateSchema();
-        parent::__construct($input, \ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
+        parent::__construct([], \ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
+        $input                  = $input ?: [];
+        foreach ( $input as $field => $value )
+        {
+            $this->offsetSet($field, $value);
+        }
     }
 
     /**
@@ -41,9 +42,23 @@ class DTO extends \ArrayObject implements \JsonSerializable
     public function offsetGet($index)
     {
         $this->assert($index)->string('The property name must be a string')->notEmpty('The property name must not be empty');
-        $this->assert($this->schema)->keyExists($index, get_class() . ' does not contain the property "%s"');
+        $this->assert($this->schema)->keyExists($index, get_called_class() . ' does not contain the property "%s"');
 
         return parent::offsetGet($index);
+    }
+
+    /**
+     * @param Field $field
+     * @return DTO
+     * @throws \Terah\Assert\AssertionFailedException
+     */
+    public function addField(Field $field) : DTO
+    {
+        $name                   = $field->name;
+        $this->assert($name)->notEmpty();
+        $this->schema[$name]    = $field;
+
+        return $this;
     }
 
     /**
@@ -54,10 +69,10 @@ class DTO extends \ArrayObject implements \JsonSerializable
     public function validate(string $name, $value)
     {
         $this->assert($name)->string('The property name must be a string')->notEmpty('The property name must not be empty');
-        $this->assert($this->schema)->keyExists($name, get_class() . ' does not contain the property "%s"');
+        $this->assert($this->schema)->keyExists($name, get_called_class() . ' does not contain the property "%s"');
         if ( $this->schema[$name] instanceof \Closure )
         {
-            return $this->schema[$name]->__invoke($name, $value);
+            return $this->schema[$name]->validator->__invoke($value);
         }
 
         return true;
@@ -82,6 +97,22 @@ class DTO extends \ArrayObject implements \JsonSerializable
     }
 
     /**
+     * @param bool $getForeign
+     * @return array
+     */
+    public function getSchema(bool $getForeign=false) : array
+    {
+        if ( $getForeign )
+        {
+            return $this->schema;
+        }
+        return array_filter($this->schema, function(Field $field) {
+
+            return ! in_array($field->type, ['collection', 'foreign']);
+        });
+    }
+
+    /**
      * @param array|\stdClass|null $data
      * @return static
      */
@@ -99,10 +130,11 @@ class DTO extends \ArrayObject implements \JsonSerializable
         return new Assert($value);
     }
 
+    /**
+     * @return string
+     */
     public function serialize()
     {
-        unset($this->schema);
-
         return serialize($this->getArrayCopy());
     }
 
@@ -114,5 +146,61 @@ class DTO extends \ArrayObject implements \JsonSerializable
         $this->setFlags(\ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
         $this->populateSchema();
         $this->exchangeArray(unserialize($serialized));
+    }
+
+    /**
+     * @param string $field
+     * @param mixed $value
+     * @param string $fieldType
+     * @return float|int|null|string
+     */
+    protected function fixType(string $field, $value, string $fieldType)
+    {
+        Assert::that($value)->nullOr()->scalar("var is type of " . gettype($value));
+
+        if ( is_null($value) )
+        {
+            return null;
+        }
+        // return on null, '' but not 0
+        if ( ! is_numeric($value) && empty($value) )
+        {
+            return null;
+        }
+        // Don't cast invalid values... only those that can be cast cleanly
+        switch ( $fieldType )
+        {
+            case 'varchar':
+            case 'text';
+            case 'date':
+            case 'datetime':
+            case 'timestamp':
+            case 'foreign':
+
+                // return on null, '' but not 0
+                return ! is_numeric($value) && empty($value) ? null : (string)$value;
+
+            case 'int':
+
+                if ( $field === 'id' || substr($field, -3) === '_id' )
+                {
+                    return $value ? (int)$value : null;
+                }
+
+                return ! is_numeric($value) ? null : (int)$value;
+
+            case 'decimal':
+
+                return ! is_numeric($value) ? null : (float)$value;
+
+            case 'bool':
+            case 'boolean':
+
+                return is_bool($value) ? $value : (bool)($value);
+
+            default:
+
+                return $value;
+        }
     }
 }

@@ -31,7 +31,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
      */
     public function offsetSet($index, $value)
     {
-        $this->validate($index, $value);
+        $value                  = $this->validate($index, $value);
         parent::offsetSet($index, $value);
     }
 
@@ -70,12 +70,15 @@ class DTO extends \ArrayObject implements \JsonSerializable
     {
         $this->assert($name)->string('The property name must be a string')->notEmpty('The property name must not be empty');
         $this->assert($this->schema)->keyExists($name, get_called_class() . ' does not contain the property "%s"');
-        if ( $this->schema[$name] instanceof \Closure )
+        if ( $this->schema[$name] instanceof Field )
         {
-            return $this->schema[$name]->validator->__invoke($value);
+            $type                   = $this->schema[$name]->type;
+            $record                 = (object)$this->getArrayCopy();
+
+            return $this->schema[$name]->validator->__invoke($name, $value, $type, $record);
         }
 
-        return true;
+        return $value;
     }
 
     /**

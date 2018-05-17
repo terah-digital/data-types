@@ -602,7 +602,7 @@ class Struct  implements \JsonSerializable, StructInterface
     {
         foreach ( $names as $name )
         {
-            Assert($this->isField($name))->true("The field {$name} does not exist");
+            Assert($this->isField($name))->true("The field '{$name}' does not exist");
         }
     }
 

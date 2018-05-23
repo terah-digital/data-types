@@ -12,15 +12,20 @@ class DTO extends \ArrayObject implements \JsonSerializable
     /**
      * DTO constructor.
      *
-     * @param array|null|object $input
+     * @param array $input
+     * @param bool  $skipExtraFields
      */
-    public function __construct($input=[])
+    public function __construct($input=[], bool $skipExtraFields=false)
     {
         $this->populateSchema();
         parent::__construct([], \ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
         $input                  = $input ?: [];
         foreach ( $input as $field => $value )
         {
+            if ( $skipExtraFields && ! array_key_exists($field, $this->schema) )
+            {
+                continue;
+            }
             $this->offsetSet($field, $value);
         }
     }
@@ -116,12 +121,13 @@ class DTO extends \ArrayObject implements \JsonSerializable
     }
 
     /**
-     * @param array|\stdClass|null $data
+     * @param array $data
+     * @param bool  $skipExtraFields
      * @return static
      */
-    static public function factory($data=[])
+    static public function factory($data=[], bool $skipExtraFields=false)
     {
-        return new static($data);
+        return new static($data, $skipExtraFields);
     }
 
     /**

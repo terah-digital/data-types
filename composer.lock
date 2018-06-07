@@ -56,7 +56,7 @@
                 }
             ],
             "description": "A light weight assertion package based on beberlei/assert",
-            "homepage": "https://github.com/terah/fluent-assert",
+            "homepage": "https://git.terah.com.au/terah/fluent-assert",
             "keywords": [
                 "fluent-assert",
                 "terah"

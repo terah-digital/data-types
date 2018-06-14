@@ -99,7 +99,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
      */
     protected function populateSchema() : DTO
     {
-        $this->schema = [];
+        $this->schema           = [];
 
         return $this;
     }

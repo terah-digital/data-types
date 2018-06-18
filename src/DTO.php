@@ -31,6 +31,29 @@ class DTO extends \ArrayObject implements \JsonSerializable
     }
 
     /**
+     * @param \stdClass|array|string     $values
+     * @param null $value
+     * @return $this
+     */
+    public function set($values, $value=null)
+    {
+        if ( is_object($values) )
+        {
+            $values                 = (array)$values;
+        }
+        if ( ! is_array($values) )
+        {
+            $values                 = [$values => $value];
+        }
+        foreach ( $values as $field => $value )
+        {
+            $this->offsetSet($field, $value);
+        }
+
+        return $this;
+    }
+
+    /**
      * @param mixed $index
      * @param mixed $value
      */
@@ -89,9 +112,15 @@ class DTO extends \ArrayObject implements \JsonSerializable
     /**
      * @return array
      */
-    public function jsonSerialize() : array
+    public function jsonSerialize()
     {
-        return $this->getArrayCopy();
+        $data   = $this->getArrayCopy();
+        foreach ( $data as $field => $value )
+        {
+            $data[$field]           = $value instanceof DTO ? $this->getArrayCopy() : $value;
+        }
+
+        return $data;
     }
 
     /**

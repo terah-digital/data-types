@@ -484,8 +484,8 @@ class Struct  implements \JsonSerializable, StructInterface
      */
     public function getValuesByMetaGroup(string $metaGroup, bool $removeNulls=false) : array
     {
-        $fields     = $this->getFieldsByMetaGroup($metaGroup);
-        $values     = array_intersect_key($this->data, array_flip($fields));
+        $fields                 = $this->getFieldsByMetaGroup($metaGroup);
+        $values                 = array_intersect_key($this->data, array_flip($fields));
         if ( ! $removeNulls )
         {
             return $values;

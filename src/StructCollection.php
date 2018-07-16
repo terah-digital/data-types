@@ -12,7 +12,7 @@ use function Terah\Assert\Assert;
 class StructCollection extends \ArrayObject implements \IteratorAggregate, \JsonSerializable, StructCollectionInterface
 {
     /** @var string */
-    protected $entityType  = '';
+    protected $entityType   = '';
 
     /**
      * StructCollection constructor.
@@ -22,11 +22,11 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
      */
     public function __construct(array $values=[], bool $permissive=false)
     {
-        $entityType = $this->getEntityType();
-        $values     = ! is_null($values) ? $values : [];
+        $entityType             = $this->getEntityType();
+        $values                 = ! is_null($values) ? $values : [];
         foreach ( $values as $value )
         {
-            $value = $value instanceof $entityType ? $value : new $entityType($value, $permissive);
+            $value                  = $value instanceof $entityType ? $value : new $entityType($value, $permissive);
             $this->append($value);
         }
     }
@@ -38,7 +38,7 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
     {
         if ( ! $this->entityType )
         {
-            $this->entityType = preg_replace('/Collection$/', '', get_called_class());
+            $this->entityType       = preg_replace('/Collection$/', '', get_called_class());
         }
 
         return $this->entityType;
@@ -65,9 +65,9 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
         foreach ( $data as $idx => $object )
         {
             /** @var Struct $struct */
-            $entityType     = $this->getEntityType();
-            $struct         = new $entityType();
-            $data[$idx]     = $struct->filterData($object, $types, $permissive);
+            $entityType             = $this->getEntityType();
+            $struct                 = new $entityType();
+            $data[$idx]             = $struct->filterData($object, $types, $permissive);
         }
 
         return $data;

@@ -3,30 +3,39 @@
 namespace Terah\Types;
 
 use Terah\Assert\Assert;
+use ArrayObject;
+use JsonSerializable;
+use Terah\Assert\AssertionFailedException;
 
-class DTO extends \ArrayObject implements \JsonSerializable
+class DTO extends ArrayObject implements JsonSerializable
 {
-    /** @var array */
-    protected $defaults     = [];
+    protected $errors           = [];
 
-    /** @var Field[] */
-    protected $schema       = [];
+    protected $validateOnSet    = true;
 
     /**
      * DTO constructor.
      *
-     * @param array $input
+     * @param array|\stdClass $input
      * @param bool  $skipExtraFields
      */
     public function __construct($input=[], bool $skipExtraFields=false)
     {
-        $input                  = array_merge($this->defaults, (array)$input);
+        $this->setFlags(ArrayObject::STD_PROP_LIST|ArrayObject::ARRAY_AS_PROPS);
         $this->populateSchema();
-        parent::__construct([], \ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
+        $this->populateValues((array)$input, $skipExtraFields);
+    }
+
+    /**
+     * @param array $input
+     * @param bool  $skipExtraFields
+     */
+    public function populateValues(array $input=[], bool $skipExtraFields=false)
+    {
         $input                  = $input ?: [];
         foreach ( $input as $field => $value )
         {
-            if ( $skipExtraFields && ! array_key_exists($field, $this->schema) )
+            if ( $skipExtraFields && ! $this->offsetExists($field) )
             {
                 continue;
             }
@@ -35,36 +44,22 @@ class DTO extends \ArrayObject implements \JsonSerializable
     }
 
     /**
-     * @param \stdClass|array|string     $values
-     * @param null $value
-     * @return $this
-     */
-    public function set($values, $value=null)
-    {
-        if ( is_object($values) )
-        {
-            $values                 = (array)$values;
-        }
-        if ( ! is_array($values) )
-        {
-            $values                 = [$values => $value];
-        }
-        foreach ( $values as $field => $value )
-        {
-            $this->offsetSet($field, $value);
-        }
-
-        return $this;
-    }
-
-    /**
      * @param mixed $index
      * @param mixed $value
      */
     public function offsetSet($index, $value)
     {
-        $value                  = $this->validate($index, $value);
-        parent::offsetSet($index, $value);
+        if ( $value instanceof Field )
+        {
+            parent::offsetSet($index, $value);
+
+            return;
+        }
+        $this->getField($index)->setValue($value);
+        if ( $this->validateOnSet )
+        {
+            $this->getField($index)->validate();
+        }
     }
 
     /**
@@ -73,84 +68,99 @@ class DTO extends \ArrayObject implements \JsonSerializable
      */
     public function offsetGet($index)
     {
-        $this->assert($index)->string('The property name must be a string')->notEmpty('The property name must not be empty');
-        $this->assert($this->schema)->keyExists($index, get_called_class() . ' does not contain the property "%s"');
-
-        return parent::offsetGet($index);
+        return $this->getField($index)->getValue();
     }
 
-    /**
-     * @param Field $field
-     * @return DTO
-     * @throws \Terah\Assert\AssertionFailedException
-     */
+
     public function addField(Field $field) : DTO
     {
-        $name                   = $field->name;
+        $name                   = $field->getName();
         $this->assert($name)->notEmpty();
-        $this->schema[$name]    = $field;
+        parent::offsetSet($name, $field);
 
         return $this;
     }
 
-    /**
-     * @param $name
-     * @param $value
-     * @return bool|mixed
-     */
-    public function validate(string $name, $value)
+
+    public function getField(string $name) : Field
     {
         $this->assert($name)->string('The property name must be a string')->notEmpty('The property name must not be empty');
-        $this->assert($this->schema)->keyExists($name, get_called_class() . ' does not contain the property "%s"');
-        if ( $this->schema[$name] instanceof Field )
-        {
-            $type                   = $this->schema[$name]->type;
-            $record                 = (object)$this->getArrayCopy();
+        $this->assert($this->offsetExists($name))->true(get_called_class() . " does not contain the property ({$name})");
 
-            return $this->schema[$name]->validator->__invoke($name, $value, $type, $record);
-        }
-
-        return $value;
+        return parent::offsetGet($name);
     }
 
+
     /**
-     * @return array
+     * @return Field[]
      */
+    public function getFields() : array
+    {
+        return $this->getArrayCopy();
+    }
+
+
+    public function validate() : bool
+    {
+        foreach ( $this->getFields() as $fieldName => $field )
+        {
+            try
+            {
+                $field->validate();
+            }
+            catch ( AssertionFailedException $e )
+            {
+                $this->setError($fieldName, $e->getMessage());
+            }
+        }
+
+        return empty($this->errors);
+    }
+
+
     public function jsonSerialize()
     {
-        $data   = $this->getArrayCopy();
-        foreach ( $data as $field => $value )
+        return $this->toArray();
+    }
+
+
+    public function toArray() : array
+    {
+        $data                   = [];
+        foreach ( $this->getFields() as $fieldName => $field )
         {
-            $data[$field]           = $value instanceof DTO ? $this->getArrayCopy() : $value;
+            $value                  = $field->getValue();
+            $data[$fieldName]       = $value instanceof DTO ? $value->toArray() : $value;
+            // @todo: make this a recursive function
         }
 
         return $data;
     }
 
-    /**
-     * @return $this
-     */
+
     protected function populateSchema() : DTO
     {
-        $this->schema           = [];
+        $this->exchangeArray([]);
 
         return $this;
     }
 
     /**
      * @param bool $getForeign
-     * @return array
+     * @return Field[]
      */
     public function getSchema(bool $getForeign=false) : array
     {
-        if ( $getForeign )
+        $fields                 = $this->getArrayCopy();
+        if ( ! $getForeign )
         {
-            return $this->schema;
-        }
-        return array_filter($this->schema, function(Field $field) {
+            $fields                 = array_filter($fields, function(Field $field) {
 
-            return ! in_array($field->type, ['collection', 'foreign']);
-        });
+                return ! in_array($field->getType(), ['collection', 'foreign']);
+            });
+        }
+
+        return $fields;
     }
 
     /**
@@ -164,12 +174,16 @@ class DTO extends \ArrayObject implements \JsonSerializable
     }
 
     /**
-     * @param $value
+     * @param        $value
+     * @param string $name
+     * @param int    $code
+     * @param string $error
+     * @param string $level
      * @return Assert
      */
-    protected function assert($value) : Assert
+    protected function assert($value, $name='', $code=0, $error='', $level=Assert::WARNING)
     {
-        return new Assert($value);
+        return Assert::that($value, $name, $code, $error, $level);
     }
 
     /**
@@ -177,7 +191,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
      */
     public function serialize()
     {
-        return serialize($this->getArrayCopy());
+        return serialize($this->toArray());
     }
 
     /**
@@ -186,63 +200,51 @@ class DTO extends \ArrayObject implements \JsonSerializable
     public function unserialize($serialized)
     {
         $this->setFlags(\ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
+        $this->exchangeArray([]);
         $this->populateSchema();
-        $this->exchangeArray(unserialize($serialized));
+        $this->populateValues(unserialize($serialized));
+    }
+
+    public function __toString()
+    {
+        return json_encode($this->toArray(), JSON_PRETTY_PRINT);
     }
 
     /**
      * @param string $field
-     * @param mixed $value
-     * @param string $fieldType
-     * @return float|int|null|string
+     * @param string $error
+     * @return DTO
      */
-    protected function fixType(string $field, $value, string $fieldType)
+    public function setError(string $field, string $error) : DTO
     {
-        Assert::that($value)->nullOr()->scalar("var is type of " . gettype($value));
+        $this->errors[$field][] = $error;
 
-        if ( is_null($value) )
-        {
-            return null;
-        }
-        // return on null, '' but not 0
-        if ( ! is_numeric($value) && empty($value) )
-        {
-            return null;
-        }
-        // Don't cast invalid values... only those that can be cast cleanly
-        switch ( $fieldType )
-        {
-            case 'varchar':
-            case 'text';
-            case 'date':
-            case 'datetime':
-            case 'timestamp':
-            case 'foreign':
+        return $this;
+    }
 
-                // return on null, '' but not 0
-                return ! is_numeric($value) && empty($value) ? null : (string)$value;
+    /**
+     * @return array
+     */
+    public function getErrors() : array
+    {
+        return $this->errors;
+    }
 
-            case 'int':
+    /**
+     * @return bool
+     */
+    public function hasErrors() : bool
+    {
+        return ! empty($this->errors);
+    }
 
-                if ( $field === 'id' || substr($field, -3) === '_id' )
-                {
-                    return $value ? (int)$value : null;
-                }
+    /**
+     * @return $this
+     */
+    public function clearErrors()
+    {
+        $this->errors = [];
 
-                return ! is_numeric($value) ? null : (int)$value;
-
-            case 'decimal':
-
-                return ! is_numeric($value) ? null : (float)$value;
-
-            case 'bool':
-            case 'boolean':
-
-                return is_bool($value) ? $value : (bool)($value);
-
-            default:
-
-                return $value;
-        }
+        return $this;
     }
 }

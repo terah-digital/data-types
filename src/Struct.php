@@ -82,7 +82,7 @@ class Struct  implements \JsonSerializable, StructInterface
      */
     public function setFiltered(stdClass $data, $types, bool $permissive=false) : StructInterface
     {
-        $data = $this->filterData($data, $types, $permissive);
+        $data                   = $this->filterData($data, $types, $permissive);
 
         return $this->setObject($data, $permissive);
     }
@@ -95,7 +95,7 @@ class Struct  implements \JsonSerializable, StructInterface
      */
     public function setByGroup($group, stdClass $data, bool $permissive=false) : StructInterface
     {
-        $nameFields = $this->getFieldsByMetaGroup($group);
+        $nameFields             = $this->getFieldsByMetaGroup($group);
         foreach ( $data as $field => $value )
         {
             if ( ! in_array($field, $nameFields) )
@@ -115,33 +115,37 @@ class Struct  implements \JsonSerializable, StructInterface
      */
     public function filterData(stdClass $data, $types=null, bool $permissive=false)
     {
-        $types              = is_array($types) ? $types : [$types];
+        $types                  = is_array($types) ? $types : [$types];
 
-        $readOnlyFields     = $this->getFieldsByMetaGroup(static::READONLY);
-        $immutableFields    = $this->getFieldsByMetaGroup(static::IMMUTABLE);
-        $allRestricted      = array_merge($readOnlyFields, $immutableFields);
+        $readOnlyFields         = $this->getFieldsByMetaGroup(static::READONLY);
+        $immutableFields        = $this->getFieldsByMetaGroup(static::IMMUTABLE);
+        $allRestricted          = array_merge($readOnlyFields, $immutableFields);
 
         foreach ( $data as $field => $value )
         {
             if ( ! $this->isField($field) )
             {
                 unset($data->{$field});
+
                 continue;
             }
             // readonly fields are filtered for both the readonly and immutable filter modes
             if ( in_array(static::RESTRICTED, $types) && in_array($field, $allRestricted) )
             {
                 unset($data->{$field});
+
                 continue;
             }
             if ( in_array(static::READONLY, $types) && in_array($field, $readOnlyFields) )
             {
                 unset($data->{$field});
+
                 continue;
             }
             if ( in_array(static::IMMUTABLE, $types) && in_array($field, $immutableFields) )
             {
                 unset($data->{$field});
+
                 continue;
             }
             if ( ( $structType = $this->getStructFieldType($field) ) )
@@ -149,9 +153,9 @@ class Struct  implements \JsonSerializable, StructInterface
                 if ( ! $value instanceof $structType )
                 {
                     /** @var Struct|StructCollection $struct */
-                    $struct     = new $structType();
-                    $value      = $struct instanceof StructCollection ? (array)$value : $value;
-                    $value      = $struct->filterData($value, $types, $permissive);
+                    $struct                 = new $structType();
+                    $value                  = $struct instanceof StructCollection ? (array)$value : $value;
+                    $value                  = $struct->filterData($value, $types, $permissive);
                 }
                 $data->{$field} =  $value;
             }
@@ -166,7 +170,7 @@ class Struct  implements \JsonSerializable, StructInterface
      */
     public function spawn(stdClass $data) : StructInterface
     {
-        $spawn = clone $this;
+        $spawn                  = clone $this;
 
         return $spawn->reset()->set($data, null, true, false)->reset();
     }
@@ -180,7 +184,7 @@ class Struct  implements \JsonSerializable, StructInterface
         $this->dirty            = [];
         if ( $hard )
         {
-            $this->data = [];
+            $this->data             = [];
         }
         foreach ( $this->structFields as $field => $structType )
         {

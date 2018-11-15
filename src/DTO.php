@@ -86,7 +86,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
      */
     public function addField(Field $field) : DTO
     {
-        $name                   = $field->name;
+        $name                   = $field->getName();
         $this->assert($name)->notEmpty();
         $this->schema[$name]    = $field;
 
@@ -104,10 +104,10 @@ class DTO extends \ArrayObject implements \JsonSerializable
         $this->assert($this->schema)->keyExists($name, get_called_class() . ' does not contain the property "%s"');
         if ( $this->schema[$name] instanceof Field )
         {
-            $type                   = $this->schema[$name]->type;
+            $type                   = $this->schema[$name]->getType();
             $record                 = (object)$this->getArrayCopy();
 
-            return $this->schema[$name]->validator->__invoke($name, $value, $type, $record);
+            return $this->schema[$name]->getValidator()->__invoke($name, $value, $type, $record);
         }
 
         return $value;
@@ -149,7 +149,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
         }
         return array_filter($this->schema, function(Field $field) {
 
-            return ! in_array($field->type, ['collection', 'foreign']);
+            return ! in_array($field->getType(), ['collection', 'foreign']);
         });
     }
 

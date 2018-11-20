@@ -132,6 +132,7 @@ class Field
     public function setValue($value)
     {
         $this->value            = $value;
+        $this->fixType();
 
         return $this;
     }

@@ -258,7 +258,7 @@ class Struct  implements \JsonSerializable, StructInterface
     }
 
     /**
-     * @param stdClass|array|StructInterface   $object
+     * @param stdClass|array|StructInterface|\ArrayObject   $object
      * @param bool|false $permissive
      * @param bool|null $clearConflicts
      * @return StructInterface

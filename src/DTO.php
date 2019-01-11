@@ -3,9 +3,6 @@
 namespace Terah\Types;
 
 use Terah\Assert\Assert;
-use ArrayObject;
-use JsonSerializable;
-use Terah\Assert\AssertionFailedException;
 
 class DTO extends \ArrayObject implements \JsonSerializable
 {

@@ -21,21 +21,21 @@ class ExampleDTO extends DTO
 
                 $this->assert($value)
                     ->fieldName($field)
-                    ->nullOr()
+                    ->emptyOr()
                     ->id('ID must be a valid integer id, (%s) submitted.');
             },
             'name'     => function ($field, $value) {
 
                 $this->assert($value)
                     ->fieldName($field)
-                    ->nullOr()
+                    ->emptyOr()
                     ->string('Source ID must be a valid string, (%s) submitted.');
             },
             'email' => function($field, $value) {
 
                 $this->assert($value)
                     ->fieldName($field)
-                    ->nullOr()
+                    ->emptyOr()
                     ->utf8('The value has to be UTF-8 characters only, (%s) submitted.')
                     ->maxLength(255, 'Email cannot exceed 255 characters, (%s) submitted.')
                     ->email('Email must be a valid email address.');

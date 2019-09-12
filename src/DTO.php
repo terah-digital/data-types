@@ -9,18 +9,14 @@ class DTO extends \ArrayObject implements \JsonSerializable
     /** @var array */
     protected $defaults     = [];
 
-    /** @var Field[] */
+    /** @var Field[]|\Closure[] */
     protected $schema       = [];
 
-    /**
-     * DTO constructor.
-     *
-     * @param array $input
-     * @param bool  $skipExtraFields
-     */
+
     public function __construct($input=[], bool $skipExtraFields=false)
     {
-        $input                  = array_merge($this->defaults, (array)$input);
+        $input                  = $input instanceof \ArrayObject ? $input->getArrayCopy() : (array)$input;
+        $input                  = array_merge($this->defaults, $input);
         $this->populateSchema();
         parent::__construct([], \ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
         $input                  = $input ?: [];
@@ -43,7 +39,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
     {
         if ( is_object($values) )
         {
-            $values                 = (array)$values;
+            $values                 = $values instanceof \ArrayObject ? $values->getArrayCopy() : (array)$values;
         }
         if ( ! is_array($values) )
         {
@@ -108,6 +104,10 @@ class DTO extends \ArrayObject implements \JsonSerializable
             $record                 = (object)$this->getArrayCopy();
 
             return $this->schema[$name]->getValidator()->__invoke($name, $value, $type, $record);
+        }
+        if ( $this->schema[$name] instanceof \Closure )
+        {
+            $this->schema[$name]->__invoke($name, $value);
         }
 
         return $value;
@@ -190,6 +190,11 @@ class DTO extends \ArrayObject implements \JsonSerializable
         $this->exchangeArray(unserialize($serialized));
     }
 
+    public function toArrObj() : ArrObj
+    {
+        return new ArrObj($this->getArrayCopy());
+    }
+
     /**
      * @param string $field
      * @param mixed $value
@@ -244,5 +249,26 @@ class DTO extends \ArrayObject implements \JsonSerializable
 
                 return $value;
         }
+    }
+
+
+    public function whatsChanged(DTO $old) : array
+    {
+        $changes                = array_diff_assoc($this->getArrayCopy(), $old->getArrayCopy());
+        $result                 = [];
+        foreach ( $changes as $key => $change )
+        {
+            if ( in_array($key, ['creator_id', 'creator', 'created_ts', 'modifier_id', 'modifier', 'modified_ts', 'deleter_id', 'deleter', 'deleted_ts', 'active']) || Utils::endsWith("_id", $key) )
+            {
+                continue;
+            }
+            if ( isset($old->{$key}) )
+            {
+                $temp                   = "{$key}: FROM ({$old->{$key}}) TO ({$change})";
+                array_push($result, $temp);
+            }
+        }
+
+        return $result;
     }
 }

@@ -46,7 +46,7 @@ abstract class Value extends ArrayObject implements JsonSerializable
         $filter             = new Filter();
         foreach ( $this->schema as $fieldName => $fieldObj )
         {
-            $this->offsetSet($fieldName, $fieldObj->default);
+            $this->offsetSet($fieldName, $fieldObj->getDefault());
             if ( ! isset($data[$fieldName]) )
             {
                 continue;
@@ -54,7 +54,7 @@ abstract class Value extends ArrayObject implements JsonSerializable
             $value              = is_string($data[$fieldName]) ? $filter->sanitize($data[$fieldName], ['striptags', 'trim']) : $data[$fieldName];
             /** @var Field $fieldObj */
             $fieldObj           = $this->schema[$fieldName];
-            switch ( $fieldObj->type )
+            switch ( $fieldObj->getType() )
             {
                 case 'int':
 
@@ -134,7 +134,7 @@ abstract class Value extends ArrayObject implements JsonSerializable
         $this->errors = [];
         foreach ( $this->getArrayCopy() as $field => $value )
         {
-            $callback = $this->schema[$field]->validator ?? function($value) {};
+            $callback = $this->schema[$field]->getValidator() ?? function($value) {};
             try
             {
                 $callback->__invoke($value);

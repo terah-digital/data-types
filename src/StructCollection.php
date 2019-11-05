@@ -2,7 +2,7 @@
 
 namespace Terah\Types;
 
-use function Terah\Assert\Assert;
+use Terah\Asrt\Asrt;
 
 /**
  * Class StructCollection
@@ -49,7 +49,7 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
      */
     public function append($data)
     {
-        Assert($data)->isInstanceOf($this->entityType);
+        Asrt::that($data)->isInstanceOf($this->entityType);
 
         parent::append($data);
     }

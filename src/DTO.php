@@ -2,7 +2,7 @@
 
 namespace Terah\Types;
 
-use Terah\Assert\Assert;
+use Terah\Asrt\Asrt;
 
 class DTO extends \ArrayObject implements \JsonSerializable
 {
@@ -203,7 +203,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
      */
     protected function fixType(string $field, $value, string $fieldType)
     {
-        Assert::that($value)->nullOr()->scalar("var is type of " . gettype($value));
+        Asrt::that($value)->nullOr()->scalar("var is type of " . gettype($value));
 
         if ( is_null($value) )
         {

@@ -2,7 +2,7 @@
 
 namespace Terah\Types;
 
-use function Terah\Assert\Assert;
+use Terah\Asrt\Asrt;
 
 /**
  * Class StructCollection
@@ -25,45 +25,45 @@ class PagedValueCollection extends Value
         $this->schema                       = [];
         $this->schema['limit']              = new Field(function($value) {
 
-            Assert($value)
+            Asrt::that($value)
                 ->nullOr()
                 ->level('critical')
                 ->fieldName('limit')
-                ->int();
+                ->isInt();
 
         }, 'int');
 
         $this->schema['offset']             = new Field(function($value) {
 
-            Assert($value)
+            Asrt::that($value)
                 ->nullOr()
                 ->level('critical')
                 ->fieldName('offset')
-                ->int();
+                ->isInt();
         }, 'int', 0);
 
         $this->schema['page']               = new Field(function($value) {
 
-            Assert($value)
+            Asrt::that($value)
                 ->nullOr()
                 ->level('critical')
                 ->fieldName('page')
-                ->int();
+                ->isInt();
         }, 'int', 1);
 
         $this->schema['pages']              = new Field(function($value) {
 
-            Assert($value)
+            Asrt::that($value)
                 ->nullOr()
                 ->level('critical')
                 ->fieldName('pages')
-                ->int();
+                ->isInt();
 
         }, 'int', 1);
 
         $this->schema['order']              = new Field(function($value) {
 
-            Assert($value)
+            Asrt::that($value)
                 ->nullOr()
                 ->level('critical')
                 ->fieldName('order')
@@ -73,17 +73,17 @@ class PagedValueCollection extends Value
 
         $this->schema['total']              = new Field(function($value) {
 
-            Assert($value)
+            Asrt::that($value)
                 ->nullOr()
                 ->level('critical')
                 ->fieldName('total')
-                ->int();
+                ->isInt();
 
         }, 'int', 0);
 
         $this->schema['filters']            = new Field(function($value) {
 
-            Assert($value)
+            Asrt::that($value)
                 ->nullOr()
                 ->level('critical')
                 ->fieldName('filters')
@@ -93,7 +93,7 @@ class PagedValueCollection extends Value
 
         $this->schema['fields']             = new Field(function($value) {
 
-            Assert($value)
+            Asrt::that($value)
                 ->nullOr()
                 ->level('critical')
                 ->fieldName('fields')
@@ -103,7 +103,7 @@ class PagedValueCollection extends Value
 
         $this->schema['data']               = new Field(function($value) {
 
-            Assert($value)
+            Asrt::that($value)
                 ->nullOr()
                 ->level('critical')
                 ->fieldName('data')

@@ -2,7 +2,7 @@
 
 namespace Terah\Types;
 
-use function Terah\Assert\Assert;
+use Terah\Asrt\Asrt;
 
 use \stdClass;
 
@@ -232,7 +232,7 @@ class Struct  implements \JsonSerializable, StructInterface
     public function hasChanged($names) : bool
     {
         $names                  = is_array($names) ? $names : [$names];
-        Assert($names)->all()->string()->notEmpty();
+        Asrt::that($names)->all()->isString()->notEmpty();
 
         return ! empty(array_intersect(array_keys($this->dirty), $names));
     }
@@ -270,7 +270,7 @@ class Struct  implements \JsonSerializable, StructInterface
             $object = $object->getArrayCopy();
         }
         $object = is_array($object) ? (object)$object : $object;
-        Assert($object)->isObject();
+        Asrt::that($object)->isObject();
         // Set the id first to force which mode we are operating in (insert or update)
         if ( property_exists($object, 'id') )
         {
@@ -299,12 +299,12 @@ class Struct  implements \JsonSerializable, StructInterface
         $this->assertFieldsExists([$name]);
         if ( in_array($name, $this->getFieldsByMetaGroup(static::READONLY)) )
         {
-            Assert($permissive)->true("You cannot set the value of readonly fields ({$name})");
+            Asrt::that($permissive)->isTrue("You cannot set the value of readonly fields ({$name})");
         }
         // Immutable fields can't be changed on update (only create)
         if ( ( $this->isField('id') && ! empty($this->data['id']) ) && in_array($name, $this->getFieldsByMetaGroup(static::IMMUTABLE)) )
         {
-            Assert($permissive)->true("You cannot set the value of immutable fields ({$name})");
+            Asrt::that($permissive)->isTrue("You cannot set the value of immutable fields ({$name})");
         }
 
         return $this->_getFieldHandler($name)->__invoke($name, $value, $permissive);
@@ -317,8 +317,8 @@ class Struct  implements \JsonSerializable, StructInterface
     {
         foreach ( $this->getFieldsByMetaGroup(static::REQUIRED) as $field )
         {
-            Assert($this->data)->keyExists($field);
-            Assert($this->data[$field])->notEmpty();
+            Asrt::that($this->data)->keyExists($field);
+            Asrt::that($this->data[$field])->notEmpty();
         }
 
         return $this;
@@ -593,7 +593,7 @@ class Struct  implements \JsonSerializable, StructInterface
     public function getFieldType(string $name) : string
     {
         $fields = $this->getFields(true);
-        Assert($fields)->keyExists($name);
+        Asrt::that($fields)->keyExists($name);
         $list = explode('|', $fields[$name]);
 
         return array_shift($list);
@@ -606,7 +606,7 @@ class Struct  implements \JsonSerializable, StructInterface
     {
         foreach ( $names as $name )
         {
-            Assert($this->isField($name))->true("The field '{$name}' does not exist");
+            Asrt::that($this->isField($name))->isTrue("The field '{$name}' does not exist");
         }
     }
 
@@ -662,12 +662,12 @@ class Struct  implements \JsonSerializable, StructInterface
      */
     public function get(string $name=null)
     {
-        Assert($name)->nullOr()->string();
+        Asrt::that($name)->nullOr()->isString();
         if ( is_null($name) )
         {
             return (object)$this->data;
         }
-        Assert($name)->inArray($this->getAllFields());
+        Asrt::that($name)->inArray($this->getAllFields());
         if ( isset($this->data[$name]) )
         {
             return $this->data[$name];
@@ -685,7 +685,7 @@ class Struct  implements \JsonSerializable, StructInterface
     {
         if ( ! is_null($field) )
         {
-            Assert(isset($this->dirty[$field]))->true('The field is not marked as changed');
+            Asrt::that(isset($this->dirty[$field]))->isTrue('The field is not marked as changed');
         }
         if ( $returnDiff )
         {
@@ -803,7 +803,7 @@ class Struct  implements \JsonSerializable, StructInterface
      */
     public function getLoggingValues(array $keys=[]) : array
     {
-        Assert($keys)->isArray();
+        Asrt::that($keys)->isArray();
         $logables   = $this->getFieldsByMetaGroup(self::LOGABLE);
         $logables   = array_merge($logables, $keys);
         $logables   = array_unique($logables);

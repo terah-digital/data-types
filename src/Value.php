@@ -4,7 +4,7 @@
 namespace Terah\Types;
 
 use Phalcon\Filter;
-use function Terah\Assert\Assert;
+use Terah\Asrt\Asrt;
 use Terah\Assert\AssertionFailedException;
 use JsonSerializable;
 use ArrayObject;
@@ -109,8 +109,8 @@ abstract class Value extends ArrayObject implements JsonSerializable
      */
     public function offsetSet($index, $value)
     {
-        Assert($index)->string('The property name must be a ')->notEmpty('The property name must not be empty');
-        Assert($this->schema)->keyExists($index, get_called_class() . ' does not contain the property "%s"');
+        Asrt::that($index)->isString('The property name must be a ')->notEmpty('The property name must not be empty');
+        Asrt::that($this->schema)->keyExists($index, get_called_class() . ' does not contain the property "%s"');
         parent::offsetSet($index, $value);
     }
 
@@ -120,8 +120,8 @@ abstract class Value extends ArrayObject implements JsonSerializable
      */
     public function offsetGet($index)
     {
-        Assert($index)->string('The property name must be a string')->notEmpty('The property name must not be empty');
-        Assert($this->schema)->keyExists($index, get_called_class() . ' does not contain the property "%s"');
+        Asrt::that($index)->isString('The property name must be a string')->notEmpty('The property name must not be empty');
+        Asrt::that($this->schema)->keyExists($index, get_called_class() . ' does not contain the property "%s"');
 
         return parent::offsetGet($index);
     }

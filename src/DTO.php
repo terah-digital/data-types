@@ -20,6 +20,12 @@ class DTO extends \ArrayObject implements \JsonSerializable
         $this->populateSchema();
         parent::__construct([], \ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
         $input                  = $input ?: [];
+        $this->setValues($input, $skipExtraFields);
+    }
+
+
+    public function setValues(array $input, bool $skipExtraFields=true) : DTO
+    {
         foreach ( $input as $field => $value )
         {
             if ( $skipExtraFields && ! array_key_exists($field, $this->schema) )
@@ -28,6 +34,8 @@ class DTO extends \ArrayObject implements \JsonSerializable
             }
             $this->offsetSet($field, $value);
         }
+
+        return $this;
     }
 
     /**
@@ -69,7 +77,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
      */
     public function offsetGet($index)
     {
-        $this->assert($index)->string('The property name must be a string')->notEmpty('The property name must not be empty');
+        $this->assert($index)->isString('The property name must be a string')->notEmpty('The property name must not be empty');
         $this->assert($this->schema)->keyExists($index, get_called_class() . ' does not contain the property "%s"');
 
         return parent::offsetGet($index);
@@ -96,7 +104,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
      */
     public function validate(string $name, $value)
     {
-        $this->assert($name)->string('The property name must be a string')->notEmpty('The property name must not be empty');
+        $this->assert($name)->isString('The property name must be a string')->notEmpty('The property name must not be empty');
         $this->assert($this->schema)->keyExists($name, get_called_class() . ' does not contain the property "%s"');
         if ( $this->schema[$name] instanceof Field )
         {
@@ -165,11 +173,11 @@ class DTO extends \ArrayObject implements \JsonSerializable
 
     /**
      * @param $value
-     * @return Assert
+     * @return Asrt
      */
-    protected function assert($value) : Assert
+    protected function assert($value) : Asrt
     {
-        return new Assert($value);
+        return new Asrt($value);
     }
 
     /**
@@ -252,23 +260,36 @@ class DTO extends \ArrayObject implements \JsonSerializable
     }
 
 
-    public function whatsChanged(DTO $old) : array
+    public function whatsChangedDto(DTO $old) : ArrObj
     {
         $changes                = array_diff_assoc($this->getArrayCopy(), $old->getArrayCopy());
-        $result                 = [];
+        $result                 = new ArrObj();
         foreach ( $changes as $key => $change )
         {
-            if ( in_array($key, ['creator_id', 'creator', 'created_ts', 'modifier_id', 'modifier', 'modified_ts', 'deleter_id', 'deleter', 'deleted_ts', 'active']) || Utils::endsWith("_id", $key) )
+            if ( in_array($key, ['creator_id', 'creator', 'created_ts', 'modifier_id', 'modifier', 'modified_ts', 'deleter_id', 'deleter', 'deleted_ts', 'active']) || static::endsWith("_id", $key) )
             {
                 continue;
             }
             if ( isset($old->{$key}) )
             {
-                $temp                   = "{$key}: FROM ({$old->{$key}}) TO ({$change})";
-                array_push($result, $temp);
+                $result[$key]               = [$old->{$key}, $change];
             }
         }
 
         return $result;
     }
+
+    /**
+     * @param string $needle
+     * @param string $hayStack
+     * @return bool
+     */
+    public static function endsWith(string $needle, string $hayStack) : bool
+    {
+        $needle         = strrev($needle);
+        $hayStack       = strrev($hayStack);
+
+        return strpos($hayStack, $needle) === 0;
+    }
+
 }

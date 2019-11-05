@@ -19,16 +19,4 @@ class IntArr extends Arr
 
         parent::offsetSet($index, $value);
     }
-
-    /**
-     * @param int $index
-     * @return int
-     * @throws \Terah\Assert\AssertionFailedException
-     */
-    public function offsetGet($index)
-    {
-        Asrt::that($index)->isInt();
-
-        return parent::offsetGet($index);
-    }
 }

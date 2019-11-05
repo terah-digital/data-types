@@ -5,7 +5,7 @@ namespace Terah\Types;
 
 use Terah\Asrt\Asrt;
 
-class Dict extends \Terah\Types\ArrObj
+class Dict extends ArrObj
 {
     // Keys can only be numeric
     public function __construct($input=[], int $flags=3, string $iterator_class="ArrayIterator")
@@ -28,7 +28,7 @@ class Dict extends \Terah\Types\ArrObj
      */
     public function offsetSet($index, $value)
     {
-        Asrt::that($index)->string();
+        Asrt::that($index)->isString();
 
         parent::offsetSet($index, $value);
     }
@@ -39,7 +39,7 @@ class Dict extends \Terah\Types\ArrObj
      */
     public function offsetGet($index)
     {
-        Asrt::that($index)->string();
+        Asrt::that($index)->isString();
 
         return parent::offsetGet($index);
     }

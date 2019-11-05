@@ -14,20 +14,8 @@ class StrArr extends Arr
     public function offsetSet($index, $value)
     {
         Asrt::that($index)->isInt();
-        Asrt::that($value)->string();
+        Asrt::that($value)->isString();
 
         parent::offsetSet($index, $value);
-    }
-
-    /**
-     * @param int $index
-     * @return string
-     * @throws \Terah\Assert\AssertionFailedException
-     */
-    public function offsetGet($index)
-    {
-        Asrt::that($index)->isInt();
-
-        return parent::offsetGet($index);
     }
 }

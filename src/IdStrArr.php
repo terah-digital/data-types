@@ -15,7 +15,7 @@ class IdStrArr extends Arr
     public function offsetSet($index, $value)
     {
         Asrt::that($index)->isInt();
-        Asrt::that($value)->string();
+        Asrt::that($value)->isString();
 
         parent::offsetSet($index, $value);
     }

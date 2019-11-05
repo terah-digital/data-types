@@ -10,7 +10,7 @@ class IntArr extends Arr
     /**
      * @param int $index
      * @param int $value
-     * @throws \Terah\Assert\AssertionFailedException
+     * @throws \Terah\Asrt\AssertionFailedException
      */
     public function offsetSet($index, $value)
     {

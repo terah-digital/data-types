@@ -86,7 +86,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
     /**
      * @param Field $field
      * @return DTO
-     * @throws \Terah\Assert\AssertionFailedException
+     * @throws \Terah\Asrt\AssertionFailedException
      */
     public function addField(Field $field) : DTO
     {

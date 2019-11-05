@@ -9,7 +9,7 @@ class StrArr extends Arr
     /**
      * @param int $index
      * @param string $value
-     * @throws \Terah\Assert\AssertionFailedException
+     * @throws \Terah\Asrt\AssertionFailedException
      */
     public function offsetSet($index, $value)
     {

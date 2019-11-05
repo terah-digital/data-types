@@ -24,7 +24,7 @@ class Dict extends ArrObj
     /**
      * @param string $index
      * @param mixed $value
-     * @throws \Terah\Assert\AssertionFailedException
+     * @throws \Terah\Asrt\AssertionFailedException
      */
     public function offsetSet($index, $value)
     {

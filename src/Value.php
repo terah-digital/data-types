@@ -5,7 +5,7 @@ namespace Terah\Types;
 
 use Phalcon\Filter;
 use Terah\Asrt\Asrt;
-use Terah\Assert\AssertionFailedException;
+use Terah\Asrt\AssertionFailedException;
 use JsonSerializable;
 use ArrayObject;
 

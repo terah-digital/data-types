@@ -10,7 +10,7 @@ class IdStrArr extends Arr
     /**
      * @param int $index
      * @param string $value
-     * @throws \Terah\Assert\AssertionFailedException
+     * @throws \Terah\Asrt\AssertionFailedException
      */
     public function offsetSet($index, $value)
     {
@@ -23,7 +23,7 @@ class IdStrArr extends Arr
     /**
      * @param int $index
      * @return string
-     * @throws \Terah\Assert\AssertionFailedException
+     * @throws \Terah\Asrt\AssertionFailedException
      */
     public function offsetGet($index)
     {

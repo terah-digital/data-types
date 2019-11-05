@@ -10,7 +10,7 @@ class IdObjArr extends Arr
     /**
      * @param int $index
      * @param object $value
-     * @throws \Terah\Assert\AssertionFailedException
+     * @throws \Terah\Asrt\AssertionFailedException
      */
     public function offsetSet($index, $value)
     {
@@ -23,7 +23,7 @@ class IdObjArr extends Arr
     /**
      * @param int $index
      * @return object
-     * @throws \Terah\Assert\AssertionFailedException
+     * @throws \Terah\Asrt\AssertionFailedException
      */
     public function offsetGet($index)
     {

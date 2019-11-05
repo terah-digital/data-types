@@ -95,7 +95,7 @@ class DTOTest extends \PHPUnit_Framework_TestCase
             $value = new ExampleDTO($this->validData);
             $value->email = 'asdfasdf';
         };
-        static::assertException($callback, 'Terah\Assert\AssertionFailedException');
+        static::assertException($callback, 'Terah\Asrt\AssertionFailedException');
     }
 
     public function testArrayValidationThrowsException()
@@ -105,7 +105,7 @@ class DTOTest extends \PHPUnit_Framework_TestCase
             $value = new ExampleDTO($this->validData);
             $value['email'] = 'asdfasdf';
         };
-        static::assertException($callback, 'Terah\Assert\AssertionFailedException');
+        static::assertException($callback, 'Terah\Asrt\AssertionFailedException');
     }
 
     public function testMissingPropertyThrowsException()
@@ -115,7 +115,7 @@ class DTOTest extends \PHPUnit_Framework_TestCase
             $value = new ExampleDTO($this->validData);
             $value->notExists = 'asdfasdf';
         };
-        static::assertException($callback, 'Terah\Assert\AssertionFailedException');
+        static::assertException($callback, 'Terah\Asrt\AssertionFailedException');
     }
 
     public function testMissingArrayThrowsException()
@@ -125,7 +125,7 @@ class DTOTest extends \PHPUnit_Framework_TestCase
             $value = new ExampleDTO($this->validData);
             $value['notExists'] = 'asdfasdf';
         };
-        static::assertException($callback, 'Terah\Assert\AssertionFailedException');
+        static::assertException($callback, 'Terah\Asrt\AssertionFailedException');
     }
 
     protected static function assertException(callable $callback, $expectedException = 'Exception', $expectedCode = null, $expectedMessage = null)

@@ -80,7 +80,7 @@ class ArrObj extends ArrayObject implements JsonSerializable
 
     /**
      * @param array|\ArrayObject|\stdClass $data
-     * @throws \Terah\Assert\AssertionFailedException
+     * @throws \Terah\Asrt\AssertionFailedException
      */
     public function merge($data)
     {

@@ -2,20 +2,30 @@
 
 namespace Terah\Types;
 
-use Terah\Asrt\Asrt;
+use Terah\Assert\Assert;
 
 class StrArr extends Arr
 {
     /**
-     * @param int $index
+     * @param int $key
      * @param string $value
-     * @throws \Terah\Asrt\AssertionFailedException
      */
-    public function offsetSet($index, $value)
+    public function offsetSet($key, $value)
     {
-        Asrt::that($index)->isInt();
-        Asrt::that($value)->isString();
+        Assert::that($key)->int();
+        Assert::that($value)->string();
 
-        parent::offsetSet($index, $value);
+        parent::offsetSet($key, $value);
+    }
+
+    /**
+     * @param int $key
+     * @return string
+     */
+    public function offsetGet($key)
+    {
+        Assert::that($key)->int();
+
+        return parent::offsetGet($key);
     }
 }

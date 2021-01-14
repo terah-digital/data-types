@@ -3,10 +3,11 @@
 namespace Terah\Types;
 
 
-use Terah\Asrt\Asrt;
 use Closure;
 use ArrayObject;
 use JsonSerializable;
+use stdClass;
+use Terah\Assert\Assert;
 
 class ArrObj extends ArrayObject implements JsonSerializable
 {
@@ -17,7 +18,7 @@ class ArrObj extends ArrayObject implements JsonSerializable
 
     public function __construct($input=[], int $flags=3, string $iterator_class="ArrayIterator")
     {
-        $input                  = $input instanceof \ArrayObject ? $input->getArrayCopy() : $input;
+        $input                  = $input instanceof ArrayObject ? $input->getArrayCopy() : $input;
         parent::__construct($input, $flags, $iterator_class);
     }
 
@@ -72,23 +73,22 @@ class ArrObj extends ArrayObject implements JsonSerializable
     public function hasChanged($names) : bool
     {
         $names                  = is_array($names) ? $names : [$names];
-        Asrt::that($names)->all()->isString()->notEmpty();
+        Assert::that($names)->all()->isString()->notEmpty();
 
         return ! empty(array_intersect(array_keys($this->dirty), $names));
     }
 
 
     /**
-     * @param array|\ArrayObject|\stdClass $data
-     * @throws \Terah\Asrt\AssertionFailedException
+     * @param array|ArrayObject|stdClass $data
      */
     public function merge($data)
     {
         if ( is_object($data) )
         {
-            $data                   = $data instanceof \ArrayObject ? $data->getArrayCopy() : (array)$data;
+            $data                   = $data instanceof ArrayObject ? $data->getArrayCopy() : (array)$data;
         }
-        Asrt::that($data)->isArray();
+        Assert::that($data)->isArray();
         $this->exchangeArray(array_merge($this->getArrayCopy(), $data));
     }
 
@@ -131,24 +131,24 @@ class ArrObj extends ArrayObject implements JsonSerializable
     }
 
 
-    public function offsetSet($index, $newval)
+    public function offsetSet($key, $value)
     {
         if ( $this->trackChanges )
         {
-            if ( ! $this->offsetExists($index) || $this->offsetGet($index) !== $newval )
+            if ( ! $this->offsetExists($key) || $this->offsetGet($key) !== $value )
             {
-                $this->dirty[$index]    = [$this->offsetGet($index), $newval];
+                $this->dirty[$key]      = [$this->offsetGet($key), $value];
             }
         }
-        parent::offsetSet($index, $newval);
+        parent::offsetSet($key, $value);
     }
 
 
-    public function offsetUnset($index)
+    public function offsetUnset($key)
     {
-        if ( $this->offsetExists($index) )
+        if ( $this->offsetExists($key) )
         {
-            parent::offsetUnset($index);
+            parent::offsetUnset($key);
         }
     }
 

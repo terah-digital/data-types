@@ -3,33 +3,31 @@
 namespace Terah\Types;
 
 
-use Terah\Asrt\Asrt;
+use Terah\Assert\Assert;
 
 class IdObjArr extends Arr
 {
     /**
-     * @param int $index
+     * @param int $key
      * @param object $value
-     * @throws \Terah\Asrt\AssertionFailedException
      */
-    public function offsetSet($index, $value)
+    public function offsetSet($key, $value)
     {
-        Asrt::that($index)->isInt();
-        Asrt::that($value)->isObject();
+        Assert::that($key)->int();
+        Assert::that($value)->isObject();
 
-        parent::offsetSet($index, $value);
+        parent::offsetSet($key, $value);
     }
 
     /**
-     * @param int $index
+     * @param int $key
      * @return object
-     * @throws \Terah\Asrt\AssertionFailedException
      */
-    public function offsetGet($index)
+    public function offsetGet($key)
     {
-        Asrt::that($index)->isInt();
+        Assert::that($key)->int();
 
-        return parent::offsetGet($index);
+        return parent::offsetGet($key);
     }
 
 }

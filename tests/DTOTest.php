@@ -2,10 +2,13 @@
 
 namespace Terah\Types\Tests;
 
+use Exception;
+use PHPUnit_Framework_TestCase;
+
 require_once __DIR__ . '/../../../autoload.php';
 require_once 'ExampleDTO.php';
 
-class DTOTest extends \PHPUnit_Framework_TestCase
+class DTOTest extends PHPUnit_Framework_TestCase
 {
     protected $validData = [
         'id'    => 234,
@@ -95,7 +98,7 @@ class DTOTest extends \PHPUnit_Framework_TestCase
             $value = new ExampleDTO($this->validData);
             $value->email = 'asdfasdf';
         };
-        static::assertException($callback, 'Terah\Asrt\AssertionFailedException');
+        static::assertException($callback, 'Terah\Assert\AssertionFailedException');
     }
 
     public function testArrayValidationThrowsException()
@@ -105,7 +108,7 @@ class DTOTest extends \PHPUnit_Framework_TestCase
             $value = new ExampleDTO($this->validData);
             $value['email'] = 'asdfasdf';
         };
-        static::assertException($callback, 'Terah\Asrt\AssertionFailedException');
+        static::assertException($callback, 'Terah\Assert\AssertionFailedException');
     }
 
     public function testMissingPropertyThrowsException()
@@ -115,7 +118,7 @@ class DTOTest extends \PHPUnit_Framework_TestCase
             $value = new ExampleDTO($this->validData);
             $value->notExists = 'asdfasdf';
         };
-        static::assertException($callback, 'Terah\Asrt\AssertionFailedException');
+        static::assertException($callback, 'Terah\Assert\AssertionFailedException');
     }
 
     public function testMissingArrayThrowsException()
@@ -125,7 +128,7 @@ class DTOTest extends \PHPUnit_Framework_TestCase
             $value = new ExampleDTO($this->validData);
             $value['notExists'] = 'asdfasdf';
         };
-        static::assertException($callback, 'Terah\Asrt\AssertionFailedException');
+        static::assertException($callback, 'Terah\Assert\AssertionFailedException');
     }
 
     protected static function assertException(callable $callback, $expectedException = 'Exception', $expectedCode = null, $expectedMessage = null)
@@ -138,7 +141,7 @@ class DTOTest extends \PHPUnit_Framework_TestCase
         try {
             $callback();
         }
-        catch (\Exception $e)
+        catch (Exception $e)
         {
             $class      = get_class($e);
             $message    = $e->getMessage();

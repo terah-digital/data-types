@@ -2,6 +2,7 @@
 
 namespace Terah\Types;
 
+use Closure;
 use stdClass;
 
 interface StructInterface
@@ -101,7 +102,7 @@ interface StructInterface
 
     /**
      * @param stdClass|string $name
-     * @param mixed|\Closure       $value
+     * @param mixed|Closure       $value
      * @param bool $permissive
      * @return StructInterface
      */
@@ -166,17 +167,10 @@ interface StructInterface
     public function getStructFieldType(string $field, bool $includeCollections=true) : string;
 
 
-    /**
-     * @param string $name
-     * @param string $metaGroup
-     * @return bool
-     */
+
     public function isField(string $name, string $metaGroup=null) : bool;
 
-    /**
-     * @param string $name
-     * @return string
-     */
+
     public function getFieldType(string $name) : string;
 
     /**
@@ -197,7 +191,7 @@ interface StructInterface
     public function __unset(string $name);
 
     /**
-     * @param string $name
+     * @param string|null $name
      * @return mixed|stdClass
      */
     public function get(string $name=null);

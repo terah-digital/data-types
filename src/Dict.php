@@ -3,7 +3,8 @@
 namespace Terah\Types;
 
 
-use Terah\Asrt\Asrt;
+use ArrayObject;
+use Terah\Assert\Assert;
 
 class Dict extends ArrObj
 {
@@ -11,8 +12,8 @@ class Dict extends ArrObj
     public function __construct($input=[], int $flags=3, string $iterator_class="ArrayIterator")
     {
         parent::__construct([], $flags, $iterator_class);
-        $input                  = $input instanceof \ArrayObject ? $input->getArrayCopy() : $input;
-        Asrt::that($input)->isTraversable();
+        $input                  = $input instanceof ArrayObject ? $input->getArrayCopy() : $input;
+        Assert::that($input)->isTraversable();
 
         foreach ( $input as $key => $value )
         {
@@ -22,25 +23,24 @@ class Dict extends ArrObj
 
 
     /**
-     * @param string $index
+     * @param string $key
      * @param mixed $value
-     * @throws \Terah\Asrt\AssertionFailedException
      */
-    public function offsetSet($index, $value)
+    public function offsetSet($key, $value)
     {
-        Asrt::that($index)->isString();
+        Assert::that($key)->string();
 
-        parent::offsetSet($index, $value);
+        parent::offsetSet($key, $value);
     }
 
     /**
-     * @param string $index
+     * @param string $key
      * @return mixed
      */
-    public function offsetGet($index)
+    public function offsetGet($key)
     {
-        Asrt::that($index)->isString();
+        Assert::that($key)->string();
 
-        return parent::offsetGet($index);
+        return parent::offsetGet($key);
     }
 }

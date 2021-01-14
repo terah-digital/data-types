@@ -2,23 +2,28 @@
 
 namespace Terah\Types;
 
-use Terah\Asrt\Asrt;
+use Terah\Assert\Assert;
+use ArrayObject;
+use JsonSerializable;
+use Closure;
+use stdClass;
 
-class DTO extends \ArrayObject implements \JsonSerializable
+
+class DTO extends ArrayObject implements JsonSerializable
 {
     /** @var array */
-    protected $defaults     = [];
+    protected $defaults         = [];
 
-    /** @var Field[]|\Closure[] */
-    protected $schema       = [];
+    /** @var Field[]|Closure[] */
+    protected $schema           = [];
 
 
     public function __construct($input=[], bool $skipExtraFields=false)
     {
-        $input                  = $input instanceof \ArrayObject ? $input->getArrayCopy() : (array)$input;
+        $input                  = $input instanceof ArrayObject ? $input->getArrayCopy() : (array)$input;
         $input                  = array_merge($this->defaults, $input);
         $this->populateSchema();
-        parent::__construct([], \ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
+        parent::__construct([], ArrayObject::STD_PROP_LIST|ArrayObject::ARRAY_AS_PROPS);
         $input                  = $input ?: [];
         $this->setValues($input, $skipExtraFields);
     }
@@ -39,7 +44,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
     }
 
     /**
-     * @param \stdClass|array|string     $values
+     * @param stdClass|array|string     $values
      * @param null $value
      * @return $this
      */
@@ -47,7 +52,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
     {
         if ( is_object($values) )
         {
-            $values                 = $values instanceof \ArrayObject ? $values->getArrayCopy() : (array)$values;
+            $values                 = $values instanceof ArrayObject ? $values->getArrayCopy() : (array)$values;
         }
         if ( ! is_array($values) )
         {
@@ -62,31 +67,30 @@ class DTO extends \ArrayObject implements \JsonSerializable
     }
 
     /**
-     * @param mixed $index
+     * @param mixed $key
      * @param mixed $value
      */
-    public function offsetSet($index, $value)
+    public function offsetSet($key, $value)
     {
-        $value                  = $this->validate($index, $value);
-        parent::offsetSet($index, $value);
+        $value                  = $this->validate($key, $value);
+        parent::offsetSet($key, $value);
     }
 
     /**
-     * @param mixed $index
+     * @param mixed $key
      * @return mixed
      */
-    public function offsetGet($index)
+    public function offsetGet($key)
     {
-        $this->assert($index)->isString('The property name must be a string')->notEmpty('The property name must not be empty');
-        $this->assert($this->schema)->keyExists($index, get_called_class() . ' does not contain the property "%s"');
+        $this->assert($key)->string('The property name must be a string')->notEmpty('The property name must not be empty');
+        $this->assert($this->schema)->keyExists($key, get_called_class() . ' does not contain the property "%s"');
 
-        return parent::offsetGet($index);
+        return parent::offsetGet($key);
     }
 
     /**
      * @param Field $field
      * @return DTO
-     * @throws \Terah\Asrt\AssertionFailedException
      */
     public function addField(Field $field) : DTO
     {
@@ -104,7 +108,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
      */
     public function validate(string $name, $value)
     {
-        $this->assert($name)->isString('The property name must be a string')->notEmpty('The property name must not be empty');
+        $this->assert($name)->string('The property name must be a string')->notEmpty('The property name must not be empty');
         $this->assert($this->schema)->keyExists($name, get_called_class() . ' does not contain the property "%s"');
         if ( $this->schema[$name] instanceof Field )
         {
@@ -113,7 +117,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
 
             return $this->schema[$name]->getValidator()->__invoke($name, $value, $type, $record);
         }
-        if ( $this->schema[$name] instanceof \Closure )
+        if ( $this->schema[$name] instanceof Closure )
         {
             $this->schema[$name]->__invoke($name, $value);
         }
@@ -173,11 +177,11 @@ class DTO extends \ArrayObject implements \JsonSerializable
 
     /**
      * @param $value
-     * @return Asrt
+     * @return Assert
      */
-    protected function assert($value) : Asrt
+    protected function assert($value) : Assert
     {
-        return new Asrt($value);
+        return new Assert($value);
     }
 
     /**
@@ -189,13 +193,13 @@ class DTO extends \ArrayObject implements \JsonSerializable
     }
 
     /**
-     * @param string $serialized
+     * @param string $data
      */
-    public function unserialize($serialized)
+    public function unserialize($data)
     {
-        $this->setFlags(\ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
+        $this->setFlags(ArrayObject::STD_PROP_LIST|ArrayObject::ARRAY_AS_PROPS);
         $this->populateSchema();
-        $this->exchangeArray(unserialize($serialized));
+        $this->exchangeArray(unserialize($data));
     }
 
     public function toArrObj() : ArrObj
@@ -211,7 +215,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
      */
     protected function fixType(string $field, $value, string $fieldType)
     {
-        Asrt::that($value)->nullOr()->scalar("var is type of " . gettype($value));
+        Assert::that($value)->nullOr()->scalar("var is type of " . gettype($value));
 
         if ( is_null($value) )
         {
@@ -260,7 +264,7 @@ class DTO extends \ArrayObject implements \JsonSerializable
     }
 
 
-    public function whatsChangedDto(DTO $old) : ArrObj
+    public function whatsChanged(DTO $old) : ArrObj
     {
         $changes                = array_diff_assoc($this->getArrayCopy(), $old->getArrayCopy());
         $result                 = new ArrObj();

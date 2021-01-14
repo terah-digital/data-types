@@ -4,8 +4,8 @@
 namespace Terah\Types;
 
 use Closure;
-use Terah\Asrt\Asrt;
-use stdClass;
+use Terah\Assert\Assert;
+
 
 class Field
 {
@@ -53,7 +53,7 @@ class Field
      */
     public function setName(string $name) : Field
     {
-        Asrt::that($name)->notEmpty();
+        Assert::that($name)->notEmpty();
         $this->name             = $name;
 
         return $this;
@@ -92,7 +92,7 @@ class Field
      */
     public function setType(string $type) : Field
     {
-        Asrt::that($type)->notEmpty();
+        Assert::that($type)->notEmpty();
         $this->type             = $type;
 
         return $this;
@@ -140,7 +140,7 @@ class Field
 
     public function fixType()
     {
-        Asrt::that($this->value)->nullOr()->scalar("var is type of " . gettype($this->value));
+        Assert::that($this->value)->nullOr()->scalar("var is type of " . gettype($this->value));
 
         if ( is_null($this->value) )
         {
@@ -192,8 +192,6 @@ class Field
 
                 $this->value                =  is_bool($this->value) ? $this->value : (bool)($this->value);
         }
-
-        return ;
     }
 
 }

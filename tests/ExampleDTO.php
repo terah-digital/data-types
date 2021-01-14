@@ -29,7 +29,7 @@ class ExampleDTO extends DTO
                 $this->assert($value)
                     ->fieldName($field)
                     ->emptyOr()
-                    ->isString('Source ID must be a valid string, (%s) submitted.');
+                    ->string('Source ID must be a valid string, (%s) submitted.');
             },
             'email' => function($field, $value) {
 

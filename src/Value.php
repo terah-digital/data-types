@@ -3,9 +3,8 @@
 
 namespace Terah\Types;
 
-use Phalcon\Filter;
-use Terah\Asrt\Asrt;
-use Terah\Asrt\AssertionFailedException;
+use Terah\Assert\Assert;
+use Terah\Assert\AssertionFailedException;
 use JsonSerializable;
 use ArrayObject;
 
@@ -21,29 +20,20 @@ abstract class Value extends ArrayObject implements JsonSerializable
 
     protected $errors   = [];
 
-    /**
-     * DTO constructor.
-     *
-     * @param array $input
-     */
     public function __construct(array $input=[])
     {
         $input              = $input ?: [];
         $this->populateSchema();
-        parent::__construct([], \ArrayObject::STD_PROP_LIST|\ArrayObject::ARRAY_AS_PROPS);
+        parent::__construct([], ArrayObject::STD_PROP_LIST| ArrayObject::ARRAY_AS_PROPS);
         $this->setByArray($input);
     }
 
     abstract protected function populateSchema() : Value;
 
-    /**
-     * @param array $data
-     * @return Value
-     */
+
     public function setByArray(array $data) : Value
     {
         $this->clearErrors();
-        $filter             = new Filter();
         foreach ( $this->schema as $fieldName => $fieldObj )
         {
             $this->offsetSet($fieldName, $fieldObj->getDefault());
@@ -51,8 +41,7 @@ abstract class Value extends ArrayObject implements JsonSerializable
             {
                 continue;
             }
-            $value              = is_string($data[$fieldName]) ? $filter->sanitize($data[$fieldName], ['striptags', 'trim']) : $data[$fieldName];
-            /** @var Field $fieldObj */
+            $value              = is_string($data[$fieldName]) ? trim(strip_tags($data[$fieldName])) : $data[$fieldName];
             $fieldObj           = $this->schema[$fieldName];
             switch ( $fieldObj->getType() )
             {
@@ -85,17 +74,13 @@ abstract class Value extends ArrayObject implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return bool
-     */
+
     public function hasErrors() : bool
     {
         return ! empty($this->errors);
     }
 
-    /**
-     * @return $this
-     */
+
     public function clearErrors() : Value
     {
         $this->errors = [];
@@ -104,31 +89,29 @@ abstract class Value extends ArrayObject implements JsonSerializable
     }
 
     /**
-     * @param mixed $index
+     * @param mixed $key
      * @param mixed $value
      */
-    public function offsetSet($index, $value)
+    public function offsetSet($key, $value)
     {
-        Asrt::that($index)->isString('The property name must be a ')->notEmpty('The property name must not be empty');
-        Asrt::that($this->schema)->keyExists($index, get_called_class() . ' does not contain the property "%s"');
-        parent::offsetSet($index, $value);
+        Assert::that($key)->string('The property name must be a ')->notEmpty('The property name must not be empty');
+        Assert::that($this->schema)->keyExists($key, get_called_class() . ' does not contain the property "%s"');
+        parent::offsetSet($key, $value);
     }
 
     /**
-     * @param mixed $index
+     * @param mixed $key
      * @return mixed
      */
-    public function offsetGet($index)
+    public function offsetGet($key)
     {
-        Asrt::that($index)->isString('The property name must be a string')->notEmpty('The property name must not be empty');
-        Asrt::that($this->schema)->keyExists($index, get_called_class() . ' does not contain the property "%s"');
+        Assert::that($key)->string('The property name must be a string')->notEmpty('The property name must not be empty');
+        Assert::that($this->schema)->keyExists($key, get_called_class() . ' does not contain the property "%s"');
 
-        return parent::offsetGet($index);
+        return parent::offsetGet($key);
     }
 
-    /**
-     * @return bool
-     */
+
     public function validate() : bool
     {
         $this->errors = [];
@@ -148,11 +131,7 @@ abstract class Value extends ArrayObject implements JsonSerializable
         return empty($this->errors);
     }
 
-    /**
-     * @param string $field
-     * @param string $error
-     * @return Value
-     */
+
     public function setError(string $field, string $error) : Value
     {
         $this->errors[$field][] = $error;
@@ -161,17 +140,12 @@ abstract class Value extends ArrayObject implements JsonSerializable
     }
 
 
-    /**
-     * @return array
-     */
     public function getErrors() : array
     {
         return $this->errors;
     }
 
-    /**
-     * @return string
-     */
+
     public function getErrorsAsString() : string
     {
         $errors = [];
@@ -185,17 +159,13 @@ abstract class Value extends ArrayObject implements JsonSerializable
         return implode("\n", $errors);
     }
 
-    /**
-     * @return array
-     */
+
     public function jsonSerialize()
     {
         return $this->getArrayCopy();
     }
 
-    /**
-     * @return array
-     */
+
     public function getSetValues() : array
     {
         $setValues = $this->getArrayCopy();
@@ -210,9 +180,7 @@ abstract class Value extends ArrayObject implements JsonSerializable
         return $setValues;
     }
 
-    /**
-     * @return string
-     */
+
     public function getSetValuesToJson() : string
     {
         return json_encode($this->getSetValues());

@@ -2,11 +2,14 @@
 
 namespace Terah\Types;
 
-use Terah\Asrt\Asrt;
+use ArrayObject;
+use Closure;
+use JsonSerializable;
+use Terah\Assert\Assert;
 
-use \stdClass;
+use stdClass;
 
-class Struct  implements \JsonSerializable, StructInterface
+class Struct  implements JsonSerializable, StructInterface
 {
     const RESTRICTED                = [self::IMMUTABLE, self::READONLY];
 
@@ -154,7 +157,7 @@ class Struct  implements \JsonSerializable, StructInterface
                 {
                     /** @var Struct|StructCollection $struct */
                     $struct                 = new $structType();
-                    $value                  = $struct instanceof StructCollection ? (array)$value : $value;
+                    $value                  = $struct instanceof StructCollection ? (array)$value : (object)$value;
                     $value                  = $struct->filterData($value, $types, $permissive);
                 }
                 $data->{$field} =  $value;
@@ -232,7 +235,7 @@ class Struct  implements \JsonSerializable, StructInterface
     public function hasChanged($names) : bool
     {
         $names                  = is_array($names) ? $names : [$names];
-        Asrt::that($names)->all()->isString()->notEmpty();
+        Assert::that($names)->all()->string()->notEmpty();
 
         return ! empty(array_intersect(array_keys($this->dirty), $names));
     }
@@ -258,7 +261,7 @@ class Struct  implements \JsonSerializable, StructInterface
     }
 
     /**
-     * @param stdClass|array|StructInterface|\ArrayObject   $object
+     * @param stdClass|array|StructInterface|ArrayObject   $object
      * @param bool|false $permissive
      * @param bool|null $clearConflicts
      * @return StructInterface
@@ -270,7 +273,7 @@ class Struct  implements \JsonSerializable, StructInterface
             $object = $object->getArrayCopy();
         }
         $object = is_array($object) ? (object)$object : $object;
-        Asrt::that($object)->isObject();
+        Assert::that($object)->isObject();
         // Set the id first to force which mode we are operating in (insert or update)
         if ( property_exists($object, 'id') )
         {
@@ -299,12 +302,12 @@ class Struct  implements \JsonSerializable, StructInterface
         $this->assertFieldsExists([$name]);
         if ( in_array($name, $this->getFieldsByMetaGroup(static::READONLY)) )
         {
-            Asrt::that($permissive)->isTrue("You cannot set the value of readonly fields ({$name})");
+            Assert::that($permissive)->true("You cannot set the value of readonly fields ({$name})");
         }
         // Immutable fields can't be changed on update (only create)
         if ( ( $this->isField('id') && ! empty($this->data['id']) ) && in_array($name, $this->getFieldsByMetaGroup(static::IMMUTABLE)) )
         {
-            Asrt::that($permissive)->isTrue("You cannot set the value of immutable fields ({$name})");
+            Assert::that($permissive)->true("You cannot set the value of immutable fields ({$name})");
         }
 
         return $this->_getFieldHandler($name)->__invoke($name, $value, $permissive);
@@ -317,8 +320,8 @@ class Struct  implements \JsonSerializable, StructInterface
     {
         foreach ( $this->getFieldsByMetaGroup(static::REQUIRED) as $field )
         {
-            Asrt::that($this->data)->keyExists($field);
-            Asrt::that($this->data[$field])->notEmpty();
+            Assert::that($this->data)->keyExists($field);
+            Assert::that($this->data[$field])->notEmpty();
         }
 
         return $this;
@@ -326,7 +329,7 @@ class Struct  implements \JsonSerializable, StructInterface
 
     /**
      * @param stdClass|string $name
-     * @param mixed|\Closure       $value
+     * @param mixed|Closure       $value
      * @param bool $permissive
      * @return StructInterface
      */
@@ -574,27 +577,20 @@ class Struct  implements \JsonSerializable, StructInterface
         }
     }
 
-    /**
-     * @param string $name
-     * @param string $metaGroup
-     * @return bool
-     */
+
     public function isField(string $name, string $metaGroup=null) : bool
     {
-        $fields = ! is_null($metaGroup) ? $this->getFieldsByMetaGroup($metaGroup) : $this->getFields();
+        $fields                 = ! is_null($metaGroup) ? $this->getFieldsByMetaGroup($metaGroup) : $this->getFields();
 
         return in_array($name, $fields);
     }
 
-    /**
-     * @param string $name
-     * @return string
-     */
+
     public function getFieldType(string $name) : string
     {
-        $fields = $this->getFields(true);
-        Asrt::that($fields)->keyExists($name);
-        $list = explode('|', $fields[$name]);
+        $fields                 = $this->getFields(true);
+        Assert::that($fields)->keyExists($name);
+        $list                   = explode('|', $fields[$name]);
 
         return array_shift($list);
     }
@@ -606,12 +602,12 @@ class Struct  implements \JsonSerializable, StructInterface
     {
         foreach ( $names as $name )
         {
-            Asrt::that($this->isField($name))->isTrue("The field '{$name}' does not exist");
+            Assert::that($this->isField($name))->true("The field '{$name}' does not exist");
         }
     }
 
     /**
-     * @return \Closure[]
+     * @return array|Closure[]
      */
     protected function _getFieldHandlers() : array
     {
@@ -620,9 +616,9 @@ class Struct  implements \JsonSerializable, StructInterface
 
     /**
      * @param string $field
-     * @return \Closure
+     * @return Closure
      */
-    protected function _getFieldHandler($field) : \Closure
+    protected function _getFieldHandler($field) : Closure
     {
         $handlers = $this->_getFieldHandlers();
         if ( empty($handlers[$field]) || ! is_callable($handlers[$field]) )
@@ -657,17 +653,17 @@ class Struct  implements \JsonSerializable, StructInterface
     }
 
     /**
-     * @param string $name
+     * @param string|null $name
      * @return mixed|stdClass
      */
     public function get(string $name=null)
     {
-        Asrt::that($name)->nullOr()->isString();
+        Assert::that($name)->nullOr()->string();
         if ( is_null($name) )
         {
             return (object)$this->data;
         }
-        Asrt::that($name)->inArray($this->getAllFields());
+        Assert::that($name)->inArray($this->getAllFields());
         if ( isset($this->data[$name]) )
         {
             return $this->data[$name];
@@ -685,7 +681,7 @@ class Struct  implements \JsonSerializable, StructInterface
     {
         if ( ! is_null($field) )
         {
-            Asrt::that(isset($this->dirty[$field]))->isTrue('The field is not marked as changed');
+            Assert::that(isset($this->dirty[$field]))->true('The field is not marked as changed');
         }
         if ( $returnDiff )
         {
@@ -803,7 +799,7 @@ class Struct  implements \JsonSerializable, StructInterface
      */
     public function getLoggingValues(array $keys=[]) : array
     {
-        Asrt::that($keys)->isArray();
+        Assert::that($keys)->isArray();
         $logables   = $this->getFieldsByMetaGroup(self::LOGABLE);
         $logables   = array_merge($logables, $keys);
         $logables   = array_unique($logables);
@@ -816,11 +812,7 @@ class Struct  implements \JsonSerializable, StructInterface
         return $data;
     }
 
-    /**
-     * @param string $timestamp
-     * @param string $format
-     * @return string
-     */
+
     protected static function _date(string $timestamp=null, string $format='Y-m-d') : string
     {
         $timestamp = is_string($timestamp) ? strtotime($timestamp) : $timestamp;
@@ -828,11 +820,7 @@ class Struct  implements \JsonSerializable, StructInterface
         return is_null($timestamp) ? date($format) : date($format, $timestamp);
     }
 
-    /**
-     * @param string $timestamp
-     * @param string $format
-     * @return string
-     */
+
     protected static function _dateTime(string $timestamp=null, string $format='Y-m-d H:i:s') : string
     {
         $timestamp = is_string($timestamp) ? strtotime($timestamp) : $timestamp;

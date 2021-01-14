@@ -2,7 +2,10 @@
 
 namespace Terah\Types;
 
-class ArrCol extends \ArrayObject implements \JsonSerializable
+use ArrayObject;
+use JsonSerializable;
+
+class ArrCol extends ArrayObject implements JsonSerializable
 {
     public function __construct(array $values=[])
     {
@@ -13,10 +16,17 @@ class ArrCol extends \ArrayObject implements \JsonSerializable
         }
     }
 
-    public function offsetSet($index, $value)
+
+    public function keyExist($key) : bool
+    {
+        return $this->offsetExists($key);
+    }
+
+
+    public function offsetSet($key, $value)
     {
         $value                  = $value instanceof ArrObj ? $value : new ArrObj($value);
-        parent::offsetSet($index, $value);
+        parent::offsetSet($key, $value);
     }
 
     public function append($value)

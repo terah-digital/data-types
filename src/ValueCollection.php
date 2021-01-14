@@ -2,14 +2,17 @@
 
 namespace Terah\Types;
 
-use Terah\Asrt\Asrt;
+use ArrayObject;
+use IteratorAggregate;
+use JsonSerializable;
+use Terah\Assert\Assert;
 
 /**
  * Class StructCollection
  *
  * @package Terah\Types
  */
-class ValueCollection extends \ArrayObject implements \IteratorAggregate, \JsonSerializable, ValueCollectionInterface
+class ValueCollection extends ArrayObject implements IteratorAggregate, JsonSerializable, ValueCollectionInterface
 {
     /** @var string */
     protected $entityType  = '';
@@ -45,13 +48,13 @@ class ValueCollection extends \ArrayObject implements \IteratorAggregate, \JsonS
     }
 
     /**
-     * @param object $data
+     * @param object $value
      */
-    public function append($data)
+    public function append($value)
     {
-        Asrt::that($data)->isInstanceOf($this->entityType);
+        Assert::that($value)->isInstanceOf($this->entityType);
 
-        parent::append($data);
+        parent::append($value);
     }
 //
 //    /**

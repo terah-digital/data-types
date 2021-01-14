@@ -2,14 +2,17 @@
 
 namespace Terah\Types;
 
-use Terah\Asrt\Asrt;
+use ArrayObject;
+use IteratorAggregate;
+use JsonSerializable;
+use Terah\Assert\Assert;
 
 /**
  * Class StructCollection
  *
  * @package Terah\Types
  */
-class StructCollection extends \ArrayObject implements \IteratorAggregate, \JsonSerializable, StructCollectionInterface
+class StructCollection extends ArrayObject implements IteratorAggregate, JsonSerializable, StructCollectionInterface
 {
     /** @var string */
     protected $entityType   = '';
@@ -45,13 +48,13 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
     }
 
     /**
-     * @param object $data
+     * @param object $value
      */
-    public function append($data)
+    public function append($value)
     {
-        Asrt::that($data)->isInstanceOf($this->entityType);
+        Assert::that($value)->isInstanceOf($this->entityType);
 
-        parent::append($data);
+        parent::append($value);
     }
 
     /**
@@ -67,6 +70,7 @@ class StructCollection extends \ArrayObject implements \IteratorAggregate, \Json
             /** @var Struct $struct */
             $entityType             = $this->getEntityType();
             $struct                 = new $entityType();
+            $object                 = is_array($object) ? (object)$object : $object;
             $data[$idx]             = $struct->filterData($object, $types, $permissive);
         }
 

@@ -21,26 +21,21 @@ class Struct  implements JsonSerializable, StructInterface
 
     const LOGABLE                   = 'logable';
 
-    /** @var array $data */
-    protected $data                 = [];
+    protected array $data                 = [];
 
-    /** @var array $schema */
-    protected $schema               = [];
+    protected array $schema               = [];
 
     /** @var string[] $structFields */
-    protected $structFields         = [];
+    protected array $structFields         = [];
 
-    /** @var array $dirty */
-    protected $dirty                = [];
+    protected array $dirty                = [];
 
-    /** @var array $metaGroups */
-    protected $metaGroups           = [];
+    protected array $metaGroups           = [];
 
     /** @var string[] */
-    protected $stripOnSerialize     = [];
+    protected array $stripOnSerialize     = [];
 
-    /** @var bool */
-    protected $clearConflicts       = false;
+    protected bool $clearConflicts       = false;
 
     /**
      * @param stdClass|StructInterface|array|null $data

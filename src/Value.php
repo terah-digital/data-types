@@ -16,7 +16,7 @@ use ArrayObject;
 abstract class Value extends ArrayObject implements JsonSerializable
 {
     /** @var Field[]  */
-    protected $schema   = [];
+    protected array $schema   = [];
 
     protected $errors   = [];
 

@@ -11,11 +11,10 @@ use stdClass;
 
 class DTO extends ArrayObject implements JsonSerializable
 {
-    /** @var array */
-    protected $defaults         = [];
+    protected array $defaults         = [];
 
     /** @var Field[]|Closure[] */
-    protected $schema           = [];
+    protected array $schema           = [];
 
 
     public function __construct($input=[], bool $skipExtraFields=false)
